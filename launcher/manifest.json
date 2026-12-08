@@ -1,0 +1,341 @@
+{
+ "version": "dddc111d21",
+ "files": [
+  {
+   "path": "index.html",
+   "size": 3295,
+   "required": true,
+   "sha256": "b4694910387f230d"
+  },
+  {
+   "path": "src/config.js",
+   "size": 1454,
+   "required": true,
+   "sha256": "d0b87bf08a26ba37"
+  },
+  {
+   "path": "src/main.js",
+   "size": 1214,
+   "required": true,
+   "sha256": "c2189fa8d04c8ffd"
+  },
+  {
+   "path": "src/camera/CameraRig.js",
+   "size": 3586,
+   "required": true,
+   "sha256": "e60b638c43061937"
+  },
+  {
+   "path": "src/camera/ThirdPersonCamera.js",
+   "size": 4477,
+   "required": true,
+   "sha256": "93f4b907778f838e"
+  },
+  {
+   "path": "src/core/AssetManager.js",
+   "size": 5152,
+   "required": true,
+   "sha256": "f58539d9b3a1a267"
+  },
+  {
+   "path": "src/core/Async.js",
+   "size": 448,
+   "required": true,
+   "sha256": "632eb03b3077c184"
+  },
+  {
+   "path": "src/core/Capabilities.js",
+   "size": 1712,
+   "required": true,
+   "sha256": "762a23f4c8e26959"
+  },
+  {
+   "path": "src/core/Engine.js",
+   "size": 7380,
+   "required": true,
+   "sha256": "8487be4409eac10e"
+  },
+  {
+   "path": "src/core/Errors.js",
+   "size": 4083,
+   "required": true,
+   "sha256": "d3e6bdceda6d80ae"
+  },
+  {
+   "path": "src/core/EventBus.js",
+   "size": 648,
+   "required": true,
+   "sha256": "70df9df10403eed6"
+  },
+  {
+   "path": "src/core/Fullscreen.js",
+   "size": 640,
+   "required": true,
+   "sha256": "9031b7170b7e1697"
+  },
+  {
+   "path": "src/core/GameLoop.js",
+   "size": 2022,
+   "required": true,
+   "sha256": "d225b2206f03ec17"
+  },
+  {
+   "path": "src/core/GameState.js",
+   "size": 1437,
+   "required": true,
+   "sha256": "4060c6b2d1223d99"
+  },
+  {
+   "path": "src/core/Renderer.js",
+   "size": 4706,
+   "required": true,
+   "sha256": "5f9e9a30418b5d09"
+  },
+  {
+   "path": "src/core/SceneManager.js",
+   "size": 2032,
+   "required": true,
+   "sha256": "dfb8f53753b085bd"
+  },
+  {
+   "path": "src/core/System.js",
+   "size": 421,
+   "required": true,
+   "sha256": "430af602d729aed6"
+  },
+  {
+   "path": "src/graphics/AdaptiveQuality.js",
+   "size": 1818,
+   "required": true,
+   "sha256": "0c2ac5161c0ac20b"
+  },
+  {
+   "path": "src/graphics/GraphicsSettings.js",
+   "size": 1810,
+   "required": true,
+   "sha256": "fe53023a71485de7"
+  },
+  {
+   "path": "src/graphics/PerformanceGovernor.js",
+   "size": 1556,
+   "required": true,
+   "sha256": "7cd7fb98fd7084f0"
+  },
+  {
+   "path": "src/input/TouchControls.js",
+   "size": 8895,
+   "required": true,
+   "sha256": "f4854be7ad3bba86"
+  },
+  {
+   "path": "src/player/Aren.js",
+   "size": 5697,
+   "required": true,
+   "sha256": "4fe9b405363f0a28"
+  },
+  {
+   "path": "src/player/Collision.js",
+   "size": 6240,
+   "required": true,
+   "sha256": "5659ab60c97d1315"
+  },
+  {
+   "path": "src/player/PlayerController.js",
+   "size": 3735,
+   "required": true,
+   "sha256": "e0c0aa11cd180284"
+  },
+  {
+   "path": "src/scenes/BaseScene.js",
+   "size": 1703,
+   "required": true,
+   "sha256": "8a5c0451b96f398e"
+  },
+  {
+   "path": "src/scenes/TechTestScene.js",
+   "size": 3755,
+   "required": true,
+   "sha256": "cca7ebe42ee46f51"
+  },
+  {
+   "path": "src/scenes/VillageScene.js",
+   "size": 7727,
+   "required": true,
+   "sha256": "afe7f7f82863ad0e"
+  },
+  {
+   "path": "src/scenes/index.js",
+   "size": 331,
+   "required": true,
+   "sha256": "728bbefa0b4f79d1"
+  },
+  {
+   "path": "src/ui/DebugPanel.js",
+   "size": 2989,
+   "required": true,
+   "sha256": "85df9348ab7986f8"
+  },
+  {
+   "path": "src/ui/ErrorScreen.js",
+   "size": 944,
+   "required": true,
+   "sha256": "0444fbf02ea2f1e2"
+  },
+  {
+   "path": "src/ui/LoadingScreen.js",
+   "size": 1346,
+   "required": true,
+   "sha256": "d8417c79f9041574"
+  },
+  {
+   "path": "src/world/Atmosphere.js",
+   "size": 4739,
+   "required": true,
+   "sha256": "7057368a375a715e"
+  },
+  {
+   "path": "src/world/Buildings.js",
+   "size": 5498,
+   "required": true,
+   "sha256": "a03ed472a5495672"
+  },
+  {
+   "path": "src/world/GeometryUtils.js",
+   "size": 2829,
+   "required": true,
+   "sha256": "e94c70bb5ef6444d"
+  },
+  {
+   "path": "src/world/InstanceBatch.js",
+   "size": 1395,
+   "required": true,
+   "sha256": "e2ac0ceb6d757fa1"
+  },
+  {
+   "path": "src/world/Layout.js",
+   "size": 586,
+   "required": true,
+   "sha256": "c3d6e242bce8b206"
+  },
+  {
+   "path": "src/world/Materials.js",
+   "size": 1259,
+   "required": true,
+   "sha256": "4a90204bd7d378a6"
+  },
+  {
+   "path": "src/world/Noise.js",
+   "size": 1143,
+   "required": true,
+   "sha256": "ccb37b15d419657c"
+  },
+  {
+   "path": "src/world/Palette.js",
+   "size": 723,
+   "required": true,
+   "sha256": "40872bec31c868e9"
+  },
+  {
+   "path": "src/world/Props.js",
+   "size": 3120,
+   "required": true,
+   "sha256": "1b2d9d50552a16e1"
+  },
+  {
+   "path": "src/world/Random.js",
+   "size": 427,
+   "required": true,
+   "sha256": "1bf54e5702bdf0e5"
+  },
+  {
+   "path": "src/world/Terrain.js",
+   "size": 2191,
+   "required": true,
+   "sha256": "52d549662b7f0865"
+  },
+  {
+   "path": "src/world/Vegetation.js",
+   "size": 5362,
+   "required": true,
+   "sha256": "24ec58e8b09ee874"
+  },
+  {
+   "path": "src/world/dispose.js",
+   "size": 382,
+   "required": true,
+   "sha256": "8fc6de6896e512ae"
+  },
+  {
+   "path": "src/world/village/Bridge.js",
+   "size": 2178,
+   "required": true,
+   "sha256": "9b84b0fcd3b01e25"
+  },
+  {
+   "path": "src/world/village/ChunkedInstances.js",
+   "size": 2342,
+   "required": true,
+   "sha256": "e84035887afd5afa"
+  },
+  {
+   "path": "src/world/village/Houses.js",
+   "size": 15050,
+   "required": true,
+   "sha256": "0c25eaecf298cb32"
+  },
+  {
+   "path": "src/world/village/MeshBuilder.js",
+   "size": 4055,
+   "required": true,
+   "sha256": "32801a1414a8a152"
+  },
+  {
+   "path": "src/world/village/Props.js",
+   "size": 8921,
+   "required": true,
+   "sha256": "60fd88c24d13c052"
+  },
+  {
+   "path": "src/world/village/River.js",
+   "size": 4498,
+   "required": true,
+   "sha256": "739b446724bf388e"
+  },
+  {
+   "path": "src/world/village/VillageMap.js",
+   "size": 6694,
+   "required": true,
+   "sha256": "45a642d8875cd2cb"
+  },
+  {
+   "path": "src/world/village/VillageMaterials.js",
+   "size": 1454,
+   "required": true,
+   "sha256": "8bf769188e29b599"
+  },
+  {
+   "path": "src/world/village/VillageTerrain.js",
+   "size": 3792,
+   "required": true,
+   "sha256": "75633c4026a3bcb9"
+  },
+  {
+   "path": "src/world/village/VillageVegetation.js",
+   "size": 13255,
+   "required": true,
+   "sha256": "cf62fc38464ac3d8"
+  },
+  {
+   "path": "css/main.css",
+   "size": 5760,
+   "required": true,
+   "sha256": "31e5efd921d7459e"
+  },
+  {
+   "path": "vendor/three/three.module.js",
+   "size": 1314681,
+   "required": true,
+   "sha256": "ce1fa418de16a194"
+  }
+ ]
+}

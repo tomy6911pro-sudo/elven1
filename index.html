@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07080c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ELVEN — الون</title>
+<link rel="stylesheet" href="css/main.css">
+<!-- Resolves `import ... from 'three'` to the locally stored copy. See vendor/three/README.txt -->
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+</head>
+<body>
+<div id="game-root"><canvas id="game-canvas"></canvas></div>
+
+<div id="elven-main-menu" class="elven-main-menu" aria-label="منوی اصلی الون">
+  <div class="elven-menu-shade"></div>
+  <header class="elven-menu-brand">
+    <span>افسانه‌ای تازه آغاز می‌شود</span>
+    <h1>الون</h1>
+    <i></i>
+  </header>
+  <nav class="elven-menu-actions" aria-label="گزینه‌های بازی">
+    <button type="button" class="elven-menu-btn is-primary" data-elven-action="start">شروع بازی</button>
+    <button type="button" class="elven-menu-btn" data-elven-action="continue" disabled>ادامه بازی</button>
+    <small class="elven-menu-hint">هنوز ذخیره‌ای از بازی وجود ندارد</small>
+    <button type="button" class="elven-menu-btn" data-elven-action="settings">تنظیمات</button>
+    <button type="button" class="elven-menu-btn" data-elven-action="exit">خروج</button>
+  </nav>
+  <div class="elven-menu-footer">ELVEN <span>نسخه آزمایشی</span></div>
+
+  <section class="elven-menu-modal" id="elven-settings" hidden role="dialog" aria-modal="true" aria-labelledby="elven-settings-title">
+    <div class="elven-menu-panel">
+      <button type="button" class="elven-menu-close" data-elven-action="close-settings" aria-label="بستن">×</button>
+      <p>تنظیمات بازی</p><h2 id="elven-settings-title">تنظیمات</h2>
+      <label class="elven-menu-quality">کیفیت گرافیک
+        <select id="elven-quality">
+          <option value="high">زیاد</option><option value="medium" selected>متوسط</option><option value="low">کم</option>
+        </select>
+      </label>
+      <p class="elven-menu-note">تنظیم کیفیت برای اجرای بعدی ذخیره می‌شود. کنترل صدای بازی در مرحله بعد اضافه خواهد شد.</p>
+      <button type="button" class="elven-menu-btn is-primary" data-elven-action="close-settings">بازگشت به منو</button>
+    </div>
+  </section>
+  <section class="elven-menu-modal" id="elven-exit" hidden role="dialog" aria-modal="true" aria-labelledby="elven-exit-title">
+    <div class="elven-menu-panel">
+      <h2 id="elven-exit-title">خروج از بازی</h2>
+      <p class="elven-menu-note">مرورگر اجازه بستن خودکار این صفحه را نمی‌دهد. برای خروج، برگه بازی را ببند.</p>
+      <button type="button" class="elven-menu-btn is-primary" data-elven-action="close-exit">متوجه شدم</button>
+    </div>
+  </section>
+</div>
+
+
+<div id="loading-screen" role="status" aria-live="polite">
+  <div class="ls-embers" aria-hidden="true">
+    <i style="--x:6%;--d:11s;--s:3px;--t:0s"></i><i style="--x:14%;--d:14s;--s:2px;--t:3s"></i>
+    <i style="--x:22%;--d:10s;--s:4px;--t:6s"></i><i style="--x:31%;--d:13s;--s:2px;--t:1s"></i>
+    <i style="--x:40%;--d:12s;--s:3px;--t:8s"></i><i style="--x:48%;--d:15s;--s:2px;--t:4s"></i>
+    <i style="--x:57%;--d:10s;--s:3px;--t:2s"></i><i style="--x:64%;--d:13s;--s:4px;--t:7s"></i>
+    <i style="--x:72%;--d:11s;--s:2px;--t:5s"></i><i style="--x:80%;--d:14s;--s:3px;--t:9s"></i>
+    <i style="--x:88%;--d:12s;--s:2px;--t:3s"></i><i style="--x:94%;--d:10s;--s:3px;--t:6s"></i>
+  </div>
+  <div class="ls-content">
+    <svg class="ls-emblem" viewBox="0 0 200 200" aria-hidden="true">
+      <g fill="none" stroke="currentColor" stroke-linecap="round">
+        <circle cx="100" cy="100" r="93" stroke-width="1.2"/>
+        <circle class="ring-b" cx="100" cy="100" r="84" stroke-width="2" stroke-dasharray="2 9"/>
+        <circle cx="100" cy="100" r="64" stroke-width="1" opacity=".7"/>
+        <path d="M100 42C130 78 130 122 100 158C70 122 70 78 100 42Z" stroke-width="2"/>
+        <path d="M100 42V158" stroke-width="1" opacity=".6"/>
+        <path d="M42 100C78 70 122 70 158 100C122 130 78 130 42 100Z" stroke-width="1.4" opacity=".5"/>
+      </g>
+    </svg>
+    <h1 class="ls-title" dir="ltr">ELVEN</h1>
+    <p class="ls-subtitle">الون</p>
+    <div class="ls-progress"><div class="ls-bar" data-role="bar"></div></div>
+    <div class="ls-meta"><span data-role="label">در حال آماده‌سازی…</span><span data-role="percent">۰٪</span></div>
+  </div>
+  <div class="ls-version" dir="ltr" data-role="version"></div>
+</div>
+
+<div id="error-screen" hidden role="alertdialog" aria-labelledby="err-title">
+  <div class="er-card">
+    <div class="er-rune" aria-hidden="true">✦</div>
+    <h2 id="err-title" data-role="title-fa"></h2>
+    <p data-role="message-fa"></p>
+    <h3 dir="ltr" data-role="title-en"></h3>
+    <p dir="ltr" data-role="message-en"></p>
+    <p dir="ltr" class="er-hint" data-role="hint" hidden></p>
+    <details dir="ltr"><summary>Technical details</summary><pre data-role="detail"></pre></details>
+    <button type="button" data-role="reload">Reload / بارگذاری مجدد</button>
+  </div>
+</div>
+
+<noscript><div class="noscript">ELVEN needs JavaScript. / برای اجرای بازی، جاوااسکریپت باید فعال باشد.</div></noscript>
+<script defer src="src/ui/MainMenu.js"></script>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

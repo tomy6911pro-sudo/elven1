@@ -5,127 +5,542 @@ import { CONFIG } from '../config.js';
 import { Atmosphere } from '../world/Atmosphere.js';
 import { createRng } from '../world/Random.js';
 import { createVillageMaterials } from '../world/village/VillageMaterials.js';
-import { createTerrain, createFarMountains } from '../world/village/VillageTerrain.js';
+import {
+  createTerrain,
+  createFarMountains
+} from '../world/village/VillageTerrain.js';
 import { createRiver } from '../world/village/River.js';
 import { buildHouses } from '../world/village/Houses.js';
 import { buildBridge } from '../world/village/Bridge.js';
 import { buildProps } from '../world/village/Props.js';
 import { createVegetation } from '../world/village/VillageVegetation.js';
-import { setSpurs, nearestPathPoint } from '../world/village/VillageMap.js';
+import {
+  setSpurs,
+  nearestPathPoint
+} from '../world/village/VillageMap.js';
 import { Collision } from '../player/Collision.js';
 import { PlayerController } from '../player/PlayerController.js';
 import { ThirdPersonCamera } from '../camera/ThirdPersonCamera.js';
 import { TouchControls } from '../input/TouchControls.js';
 import { PerformanceGovernor } from '../graphics/PerformanceGovernor.js';
+import { IntroCinematic } from '../cinematics/IntroCinematic.js';
 
-const SPAWN = { x: 5.2, z: 19.5, heading: Math.PI * 0.95, yaw: 0.55 };
-const _right = new THREE.Vector3(), _up = new THREE.Vector3(), _t = new THREE.Vector3();
+const SPAWN = {
+  x: 5.2,
+  z: 19.5,
+  heading: Math.PI * 0.95,
+  yaw: 0.55
+};
 
-// Explorable part of the village of Elven: terrain + river + waterfall + bridge + five houses + forest, with Aren,
-// a third-person camera and touch controls. All content is procedural (no external files to download).
+const ZERO_STICK = Object.freeze({
+  x: 0,
+  y: 0,
+  mag: 0
+});
+
+const _right = new THREE.Vector3();
+const _up = new THREE.Vector3();
+const _target = new THREE.Vector3();
+
 export class VillageScene extends BaseScene {
-  staticShadows = false; // the shadow frustum follows the player
+  staticShadows = false;
 
   constructor(engine) {
     super(engine, 'Village of Elven');
+
     this.collision = new Collision(8);
     this._shadowHalf = 34;
+
+    this.controls = null;
+    this.intro = null;
+
+    this._storyCompleteHandler = null;
+    this._storyCompleteReceived = false;
+    this._sceneEntered = false;
   }
 
   async load(report) {
-    const R = this.engine.renderer.three, M = this.M = createVillageMaterials(), rng = createRng(20260611), scene = this.scene;
-    this._prevTone = [R.toneMapping, R.toneMappingExposure];
-    R.toneMapping = THREE.NeutralToneMapping; R.toneMappingExposure = 1.0;
+    const renderer = this.engine.renderer.three;
+    const materials = this.M = createVillageMaterials();
+    const rng = createRng(20260611);
+    const scene = this.scene;
+
+    this._prevTone = [
+      renderer.toneMapping,
+      renderer.toneMappingExposure
+    ];
+
+    renderer.toneMapping = THREE.NeutralToneMapping;
+    renderer.toneMappingExposure = 1;
+
     let houses = null;
-    const mesh = (geo, mat, { cast = true, receive = true, name = '' } = {}) => { const m = new THREE.Mesh(geo, mat); m.castShadow = cast; m.receiveShadow = receive; m.name = name; scene.add(m); return m; };
+
+    const mesh = (
+      geometry,
+      material,
+      {
+        cast = true,
+        receive = true,
+        name = ''
+      } = {}
+    ) => {
+      const object = new THREE.Mesh(geometry, material);
+
+      object.castShadow = cast;
+      object.receiveShadow = receive;
+      object.name = name;
+
+      scene.add(object);
+      return object;
+    };
 
     const steps = [
-      ['ساخت آسمان و نور', () => {
-        const a = this.atmosphere = new Atmosphere(R, scene, { sunElevation: 44, sunAzimuth: 225, fogDensity: 0.0046 });
-        a.build();
-        const u = a.uniforms; u.uZenith.value.set(0x3b82d6); u.uMid.value.set(0x86c3f0); u.uHorizon.value.set(0xdcebee); u.uSunColor.value.set(0xfff0d0);
-        scene.fog.color.set(0xd2e6ea);
-        a.sun.color.set(0xfff0d6); a.sun.intensity = 3.3;
-        a.hemi.color.set(0xbfe3ff); a.hemi.groundColor.set(0x7fa04a); a.hemi.intensity = 1.05;
-        a.rebuildEnvironment(); scene.environmentIntensity = 0.55;
-        const sh = a.sun.shadow; sh.camera.far = 320; sh.bias = -0.0005; sh.normalBias = 0.06;
-      }],
-      ['برپایی خانه‌ها', () => {
-        houses = buildHouses(rng);
-        houses.colliders.forEach((c) => this.collision.add(c));
-        setSpurs(houses.doors.map((d) => { const p = nearestPathPoint(d.x, d.z); return p ? [d.x, d.z, p[0], p[1]] : null; }).filter(Boolean));
-      }],
-      ['شکل‌دادن زمین و کوهستان', () => { scene.add(createTerrain(M.terrain), createFarMountains(M.solid)); }],
-      ['جاری‌کردن رودخانه و آبشار', () => { this.river = createRiver(); scene.add(this.river.mesh); }],
-      ['ساخت خانه‌ها و پل', () => {
-        mesh(houses.solid, M.solid, { name: 'Houses' }); mesh(houses.glow, M.glow, { cast: false, receive: false, name: 'WindowGlow' });
-        const br = buildBridge(rng); mesh(br.geometry, M.solid, { name: 'Bridge' }); br.colliders.forEach((c) => this.collision.add(c));
-      }],
-      ['چیدن بشکه‌ها، گاری و حصارها', () => {
-        const pr = buildProps(rng, houses.doors); mesh(pr.solid, M.solid, { name: 'Props' }); mesh(pr.glow, M.glow, { cast: false, receive: false, name: 'LampGlow' });
-        pr.colliders.forEach((c) => this.collision.add(c));
-      }],
-      ['کاشت جنگل، علف و گل', () => {
-        this.veg = createVegetation({ rng, M, collision: this.collision, flowerSpots: houses.flowerSpots });
-        scene.add(this.veg.group);
-      }],
-      ['آماده‌سازی آرِن', () => {
-        this.player = new PlayerController(this.collision, CONFIG.player);
-        scene.add(this.player.object);
-        this.input = { consumeLook: () => ({ x: 0, y: 0 }), consumeZoom: () => 0 };
-        this.tpc = new ThirdPersonCamera({ collision: this.collision, getTarget: () => this.player.position, getHeading: () => this.player.heading, getSpeed: () => this.player.speed, cfg: CONFIG.cameraRig, input: this.input, onClose: (d) => { this.player.object.visible = d > 1.05; } });
-        this.player.teleport(SPAWN.x, SPAWN.z, SPAWN.heading);
-        this.tpc.setAngles(SPAWN.yaw, CONFIG.cameraRig.pitch);
-      }],
+      [
+        'ساخت آسمان و نور',
+        () => {
+          const atmosphere = this.atmosphere =
+            new Atmosphere(renderer, scene, {
+              sunElevation: 44,
+              sunAzimuth: 225,
+              fogDensity: 0.0046
+            });
+
+          atmosphere.build();
+
+          const uniforms = atmosphere.uniforms;
+
+          uniforms.uZenith.value.set(0x3b82d6);
+          uniforms.uMid.value.set(0x86c3f0);
+          uniforms.uHorizon.value.set(0xdcebee);
+          uniforms.uSunColor.value.set(0xfff0d0);
+
+          scene.fog.color.set(0xd2e6ea);
+
+          atmosphere.sun.color.set(0xfff0d6);
+          atmosphere.sun.intensity = 3.3;
+
+          atmosphere.hemi.color.set(0xbfe3ff);
+          atmosphere.hemi.groundColor.set(0x7fa04a);
+          atmosphere.hemi.intensity = 1.05;
+
+          atmosphere.rebuildEnvironment();
+          scene.environmentIntensity = 0.55;
+
+          const shadow = atmosphere.sun.shadow;
+
+          shadow.camera.far = 320;
+          shadow.bias = -0.0005;
+          shadow.normalBias = 0.06;
+        }
+      ],
+      [
+        'برپایی خانه‌ها',
+        () => {
+          houses = buildHouses(rng);
+
+          houses.colliders.forEach((collider) => {
+            this.collision.add(collider);
+          });
+
+          setSpurs(
+            houses.doors
+              .map((door) => {
+                const point = nearestPathPoint(
+                  door.x,
+                  door.z
+                );
+
+                return point
+                  ? [
+                      door.x,
+                      door.z,
+                      point[0],
+                      point[1]
+                    ]
+                  : null;
+              })
+              .filter(Boolean)
+          );
+        }
+      ],
+      [
+        'شکل‌دادن زمین و کوهستان',
+        () => {
+          scene.add(
+            createTerrain(materials.terrain),
+            createFarMountains(materials.solid)
+          );
+        }
+      ],
+      [
+        'جاری‌کردن رودخانه و آبشار',
+        () => {
+          this.river = createRiver();
+          scene.add(this.river.mesh);
+        }
+      ],
+      [
+        'ساخت خانه‌ها و پل',
+        () => {
+          mesh(houses.solid, materials.solid, {
+            name: 'Houses'
+          });
+
+          mesh(houses.glow, materials.glow, {
+            cast: false,
+            receive: false,
+            name: 'WindowGlow'
+          });
+
+          const bridge = buildBridge(rng);
+
+          mesh(bridge.geometry, materials.solid, {
+            name: 'Bridge'
+          });
+
+          bridge.colliders.forEach((collider) => {
+            this.collision.add(collider);
+          });
+        }
+      ],
+      [
+        'چیدن بشکه‌ها، گاری و حصارها',
+        () => {
+          const props = buildProps(rng, houses.doors);
+
+          mesh(props.solid, materials.solid, {
+            name: 'Props'
+          });
+
+          mesh(props.glow, materials.glow, {
+            cast: false,
+            receive: false,
+            name: 'LampGlow'
+          });
+
+          props.colliders.forEach((collider) => {
+            this.collision.add(collider);
+          });
+        }
+      ],
+      [
+        'کاشت جنگل، علف و گل',
+        () => {
+          this.veg = createVegetation({
+            rng,
+            M: materials,
+            collision: this.collision,
+            flowerSpots: houses.flowerSpots
+          });
+
+          scene.add(this.veg.group);
+        }
+      ],
+      [
+        'آماده‌سازی آرِن',
+        () => {
+          this.player = new PlayerController(
+            this.collision,
+            CONFIG.player
+          );
+
+          scene.add(this.player.object);
+
+          this.input = {
+            consumeLook: () => ({ x: 0, y: 0 }),
+            consumeZoom: () => 0
+          };
+
+          this.tpc = new ThirdPersonCamera({
+            collision: this.collision,
+            getTarget: () => this.player.position,
+            getHeading: () => this.player.heading,
+            getSpeed: () => this.player.speed,
+            cfg: CONFIG.cameraRig,
+            input: this.input,
+            onClose: (distance) => {
+              if (!this.intro?.active) {
+                this.player.object.visible =
+                  distance > 1.05;
+              }
+            }
+          });
+
+          this.player.teleport(
+            SPAWN.x,
+            SPAWN.z,
+            SPAWN.heading
+          );
+
+          this.tpc.setAngles(
+            SPAWN.yaw,
+            CONFIG.cameraRig.pitch
+          );
+        }
+      ]
     ];
-    for (let i = 0; i < steps.length; i++) { report(i / steps.length, steps[i][0]); await paint(); steps[i][1](); }
+
+    for (let index = 0; index < steps.length; index += 1) {
+      report(
+        index / steps.length,
+        steps[index][0]
+      );
+
+      await paint();
+      steps[index][1]();
+    }
+
     report(1, 'دهکده آماده است');
   }
 
   enter() {
-    this.controls = new TouchControls(this.engine, { sensitivity: CONFIG.cameraRig.sensitivity });
+    this._sceneEntered = true;
+    this._storyCompleteReceived = false;
+
+    this.controls = new TouchControls(this.engine, {
+      sensitivity: CONFIG.cameraRig.sensitivity
+    });
+
     this.tpc.input = this.controls;
     this.cameraRig.setController(this.tpc);
-    this.cameraRig.update(0.016);                      // compute a first frame, then jump there (no fly-in)
-    this.cameraRig.moveTo(this.cameraRig.position, { immediate: true }); this.cameraRig.lookAt(this.cameraRig.lookTarget, { immediate: true });
-    if (!this.engine.governor) this.engine.governor = this.engine.addSystem(new PerformanceGovernor());
-    if (this.engine.debugEnabled) window.__village = this;
+
+    this.cameraRig.update(0.016);
+
+    this.cameraRig.moveTo(
+      this.cameraRig.position,
+      { immediate: true }
+    );
+
+    this.cameraRig.lookAt(
+      this.cameraRig.lookTarget,
+      { immediate: true }
+    );
+
+    this.intro = new IntroCinematic(
+      this,
+      CONFIG.introCinematic
+    );
+
+    this.controls.releaseAll();
+
+    if (this.controls.root) {
+      this.controls.root.hidden = true;
+      this.controls.root.style.pointerEvents = 'none';
+      this.controls.root.setAttribute(
+        'aria-hidden',
+        'true'
+      );
+    }
+
+    this._storyCompleteHandler = () => {
+      if (
+        this._storyCompleteReceived ||
+        !this._sceneEntered
+      ) {
+        return;
+      }
+
+      this._storyCompleteReceived = true;
+
+      this.intro.start().catch((error) => {
+        console.error(
+          '[ELVEN] Intro cinematic failed:',
+          error
+        );
+      });
+    };
+
+    window.addEventListener(
+      'elven:story-complete',
+      this._storyCompleteHandler,
+      { once: true }
+    );
+
+    const skipStory =
+      new URLSearchParams(window.location.search)
+        .get('skipStory') === '1';
+
+    if (skipStory) {
+      window.setTimeout(
+        this._storyCompleteHandler,
+        100
+      );
+    }
+
+    if (!this.engine.governor) {
+      this.engine.governor = this.engine.addSystem(
+        new PerformanceGovernor()
+      );
+    }
+
+    if (this.engine.debugEnabled) {
+      window.__village = this;
+      window.__intro = this.intro;
+    }
   }
 
-  exit() { this.controls?.dispose(); this.controls = null; this.cameraRig.setController(null); }
+  exit() {
+    this._sceneEntered = false;
+
+    if (this._storyCompleteHandler) {
+      window.removeEventListener(
+        'elven:story-complete',
+        this._storyCompleteHandler
+      );
+
+      this._storyCompleteHandler = null;
+    }
+
+    this.intro?.dispose();
+    this.intro = null;
+
+    this.controls?.dispose();
+    this.controls = null;
+
+    this.cameraRig.setController(null);
+  }
 
   update(dt, time) {
-    const stick = this.controls.poll();
-    this.player.update(dt, stick, this.tpc.yaw);
+    if (this.intro?.active) {
+      this.intro.update(dt);
+    } else {
+      const stick =
+        this.controls?.poll() || ZERO_STICK;
+
+      this.player.update(
+        dt,
+        stick,
+        this.tpc.yaw
+      );
+    }
+
     this._followSun();
-    super.update(dt, time);                            // camera rig (runs the third-person controller)
-    this.atmosphere.update(dt, time, this.camera);
-    this.river.update(time); this.veg.update(time);
+
+    super.update(dt, time);
+
+    this.atmosphere.update(
+      dt,
+      time,
+      this.camera
+    );
+
+    this.river.update(time);
+    this.veg.update(time);
   }
 
-  /** Keeps the small, sharp shadow frustum centred on the player, snapped to shadow-map texels so shadows never shimmer. */
   _followSun() {
-    const a = this.atmosphere, sun = a.sun, d = a.sunDir, p = this.player.position;
-    const texel = (2 * this._shadowHalf) / (sun.shadow.mapSize.x || 1024);
-    _right.crossVectors(_up.set(0, 1, 0), d).normalize(); _up.crossVectors(d, _right).normalize();
-    const px = Math.round(p.dot(_right) / texel) * texel, py = Math.round(p.dot(_up) / texel) * texel;
-    _t.copy(_right).multiplyScalar(px).addScaledVector(_up, py).addScaledVector(d, p.dot(d));
-    sun.target.position.copy(_t); sun.position.copy(_t).addScaledVector(d, 130); sun.target.updateMatrixWorld();
+    const atmosphere = this.atmosphere;
+    const sun = atmosphere.sun;
+    const sunDirection = atmosphere.sunDir;
+    const playerPosition = this.player.position;
+
+    const texel =
+      (2 * this._shadowHalf) /
+      (sun.shadow.mapSize.x || 1024);
+
+    _right
+      .crossVectors(
+        _up.set(0, 1, 0),
+        sunDirection
+      )
+      .normalize();
+
+    _up
+      .crossVectors(
+        sunDirection,
+        _right
+      )
+      .normalize();
+
+    const projectedX =
+      Math.round(
+        playerPosition.dot(_right) / texel
+      ) * texel;
+
+    const projectedY =
+      Math.round(
+        playerPosition.dot(_up) / texel
+      ) * texel;
+
+    _target
+      .copy(_right)
+      .multiplyScalar(projectedX)
+      .addScaledVector(_up, projectedY)
+      .addScaledVector(
+        sunDirection,
+        playerPosition.dot(sunDirection)
+      );
+
+    sun.target.position.copy(_target);
+
+    sun.position
+      .copy(_target)
+      .addScaledVector(sunDirection, 130);
+
+    sun.target.updateMatrixWorld();
   }
 
-  onGraphicsChanged(v) {
-    super.onGraphicsChanged(v);
-    this.atmosphere.applyQuality(v); this.veg.setQuality(v);
-    this._shadowHalf = v.shadows.mapSize >= 2048 ? 42 : v.shadows.mapSize >= 1024 ? 34 : 28;
-    const c = this.atmosphere.sun.shadow.camera; c.left = c.bottom = -this._shadowHalf; c.right = c.top = this._shadowHalf; c.updateProjectionMatrix();
+  onGraphicsChanged(values) {
+    super.onGraphicsChanged(values);
+
+    this.atmosphere.applyQuality(values);
+    this.veg.setQuality(values);
+
+    this._shadowHalf =
+      values.shadows.mapSize >= 2048
+        ? 42
+        : values.shadows.mapSize >= 1024
+          ? 34
+          : 28;
+
+    const camera =
+      this.atmosphere.sun.shadow.camera;
+
+    camera.left = -this._shadowHalf;
+    camera.bottom = -this._shadowHalf;
+    camera.right = this._shadowHalf;
+    camera.top = this._shadowHalf;
+
+    camera.updateProjectionMatrix();
   }
 
-  onContextRestored() { this.atmosphere.rebuildEnvironment(); }
+  onContextRestored() {
+    this.atmosphere.rebuildEnvironment();
+  }
 
   dispose() {
-    this.controls?.dispose(); this.player?.dispose(); this.atmosphere?.dispose();
-    const R = this.engine.renderer?.three; if (R && this._prevTone) { R.toneMapping = this._prevTone[0]; R.toneMappingExposure = this._prevTone[1]; }
-    for (const k of Object.keys(this.M ?? {})) this.M[k]?.dispose?.();
+    this._sceneEntered = false;
+
+    if (this._storyCompleteHandler) {
+      window.removeEventListener(
+        'elven:story-complete',
+        this._storyCompleteHandler
+      );
+
+      this._storyCompleteHandler = null;
+    }
+
+    this.intro?.dispose();
+    this.intro = null;
+
+    this.controls?.dispose();
+    this.controls = null;
+
+    this.player?.dispose();
+    this.atmosphere?.dispose();
+
+    const renderer = this.engine.renderer?.three;
+
+    if (renderer && this._prevTone) {
+      renderer.toneMapping = this._prevTone[0];
+      renderer.toneMappingExposure =
+        this._prevTone[1];
+    }
+
+    for (const key of Object.keys(this.M ?? {})) {
+      this.M[key]?.dispose?.();
+    }
+
     super.dispose();
   }
 }

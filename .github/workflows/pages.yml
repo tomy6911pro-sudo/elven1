@@ -49,5 +49,12 @@ jobs:
         with:
           path: _site
 
+      # Pages is not switched on yet: publish nothing and say so instead of failing every push.
+      - name: Pages is not enabled yet
+        if: steps.pages.outputs.base_url == ''
+        run: |
+          echo "::notice title=GitHub Pages is off::Open Settings -> Pages -> Source: GitHub Actions once; from then on every push deploys this site."
+
       - id: deployment
+        if: steps.pages.outputs.base_url != ''
         uses: actions/deploy-pages@v4

@@ -1,34 +1,35 @@
 # گذاشتن الون روی گیت‌هاب و دیدنش در مرورگر
 
-سه راه دارد. راه ۱ برای «فقط ببینم روی گوشی/کامپیوتر باز می‌شود» کافی است،
-راه ۲ همان چیزی است که به دانش‌آموز می‌دهید، راه ۳ فقط برای دیدن فوری خودتان است.
+سه راه دارد. راه ۱ آسان‌ترین است و به cPanel کاری ندارد.
 
 ## راه ۱ — GitHub Pages (رایگان، https، بدون cPanel)
 
-1. اگر پروژه هنوز فقط روی گوشی/کامپیوتر است: روی گیت‌هاب یک مخزن بسازید (مثلاً `elven1`) و فایل‌ها را push کنید.
-   ```bash
-   git remote add origin https://github.com/USERNAME/elven1.git   # اگر هنوز remote ندارد
-   git add -A
-   git commit -m "Fix launcher, music path, quality setting"
-   git push -u origin main
-   ```
-2. در گیت‌هاب: **Settings → Pages**.
-   - Source: `Deploy from a branch`
-   - Branch: `main` و پوشهٔ `/ (root)`
-   - Save.
-3. یک تا دو دقیقه بعد آدرس آماده است:
-   `https://USERNAME.github.io/elven1/`
-   همین آدرس باید **بازی** را باز کند (`index.html` ریشه). اگر صفحهٔ ۴۰۴ دیدید، یعنی Pages هنوز
-   deploy نشده یا شاخه/پوشه را اشتباه انتخاب کرده‌اید.
-4. لانچر تک‌فایلی هم آنجا کار می‌کند:
-   `https://USERNAME.github.io/elven1/ELVEN.html`
-   GitHub Pages خودش هدر `Access-Control-Allow-Origin: *` می‌فرستد، پس همان کاری را که `.htaccess`
-   روی cPanel انجام می‌دهد اینجا خودکار انجام می‌شود (`.htaccess` روی Pages نادیده گرفته می‌شود و ضرری ندارد).
+مخزن `elven1` از قبل همه‌چیز را دارد، از جمله یک workflow آماده:
+`.github/workflows/pages.yml`. فقط یک سوئیچ را باید **یک‌بار** روشن کنید، چون گیت‌هاب اجازه نمی‌دهد
+یک گردش‌کار خودش برای اولین بار Pages را بسازد (خطای `Resource not accessible by integration`).
+
+1. برو به `https://github.com/tomy6911pro-sudo/elven1/settings/pages`
+   (از صفحهٔ مخزن: **Settings** → در ستون چپ **Pages**).
+2. در بخش **Build and deployment** → **Source** گزینهٔ **GitHub Actions** را انتخاب کن.
+   (همین؛ شاخه و پوشه لازم نیست.)
+3. برو به تب **Actions** → گردش‌کار **Deploy to GitHub Pages** → **Run workflow** → `main` → Run.
+   از این به بعد هر push خودش deploy می‌شود.
+4. حدود یک دقیقه بعد بازی اینجا زنده است:
+   `https://tomy6911pro-sudo.github.io/elven1/`
+   و نسخهٔ تک‌فایلی دانش‌آموز:
+   `https://tomy6911pro-sudo.github.io/elven1/ELVEN.html`
+
+اگر مرحلهٔ ۳ را انجام ندهید، با اولین push بعدی هم خودش اجرا می‌شود.
+
+### اگر راه ۱ را نمی‌خواهید (حالت شاخه)
+اگر در همان صفحهٔ **Source** گزینهٔ `Deploy from a branch` را انتخاب کردید، شاخه `main` و پوشه
+`/ (root)` را بدهید. در این حالت فایل `.github/workflows/pages.yml` را پاک کنید (یا در تب Actions
+غیرفعالش کنید)، وگرنه هر push یک اجرای قرمز بی‌فایده می‌سازد.
 
 ### اگر آدرس هاست عوض شد
 آدرس هاست در `host.config.json` و در یک خط از `ELVEN.html` (`var HOST = "..."`) نوشته شده است.
 ```bash
-python3 tools/build_launcher.py https://USERNAME.github.io/elven1/
+python3 tools/build_launcher.py https://tomy6911pro-sudo.github.io/elven1/
 ```
 یا بدون Python: همان خط `var HOST` را در `ELVEN.html` دستی عوض کنید (و `host.config.json` را
 هم‌تراز نگه دارید). بعد commit و push؛ دانش‌آموز **فایل جدید نمی‌خواهد**، هر بار آخرین نسخه از هاست می‌آید.
@@ -64,6 +65,8 @@ python3 tools/build_launcher.py     # آدرس هاست را می‌نویسد �
 | نشانه | معنی |
 |---|---|
 | صفحه کاملاً سفید | کنسول مرورگر (Safari: از Mac وصل شوید؛ Chrome Android: chrome://inspect) |
-| `404` روی `/elven1/` | Pages هنوز deploy نشده یا شاخه اشتباه است |
+| `404` روی `/elven1/` | Pages روشن نشده (مرحلهٔ ۲ راه ۱) یا اجرای Actions شکست خورده |
+| اجرای قرمز در تب Actions با پیام `Resource not accessible by integration` | Pages را روشن نکرده‌اید: Settings → Pages → Source: GitHub Actions |
 | `NOT_CONFIGURED` در ELVEN.html | خط `var HOST` هنوز آدرس قدیمی/جای‌نگهدار است |
 | `CORS_BLOCKED` | روی هاستی غیر از Pages هستید و `.htaccess` اعمال نشده |
+| بازی روی Pages باز می‌شود ولی نسخهٔ قدیمی است | حافظهٔ موقت (~۱۰ دقیقه)؛ یک بار refresh کامل یا آدرس را با `?v=2` باز کنید |

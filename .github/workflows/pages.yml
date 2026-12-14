@@ -35,11 +35,14 @@ jobs:
           [ -f .htaccess ] && cp .htaccess _site/ || true
           touch _site/.nojekyll
 
-      - id: pages
+      # Tries to turn Pages on (build type: GitHub Actions) by itself. On repositories whose GITHUB_TOKEN may not
+      # create a Pages site ("Resource not accessible by integration") this step is skipped and Pages simply has to
+      # be switched on once by hand: Settings -> Pages -> Source: GitHub Actions. After that every push deploys.
+      - name: Enable Pages
+        id: pages
+        continue-on-error: true
         uses: actions/configure-pages@v5
         with:
-          # Turns Pages on for this repository (build type: GitHub Actions) the first time this runs,
-          # so nobody has to flip the switch in Settings by hand.
           enablement: true
 
       - uses: actions/upload-pages-artifact@v3

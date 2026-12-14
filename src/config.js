@@ -8,7 +8,7 @@ const searchParams =
 
 export const CONFIG = Object.freeze({
   name: 'ELVEN',
-  version: '0.4.0-intro',
+  version: '0.5.0-first-quest',
 
   /*
    * Open the technical test scene with:
@@ -111,6 +111,33 @@ export const CONFIG = Object.freeze({
   introCinematic: Object.freeze({
     dialoguePath: 'assets/audio/aren-intro.mp3',
     musicPath: 'assets/audio/intro-music.mp3'
+  }),
+
+  /*
+   * First village quest configuration.
+   */
+  firstVillageQuest: Object.freeze({
+    arenHouseId: 'B',
+
+    audio: Object.freeze({
+      aren: 'assets/audio/aren_meets_samen.mp3',
+      samen: 'assets/audio/samen_food_request.mp3',
+      accept: 'assets/audio/aren_accepts_delivery.mp3'
+    })
+  }),
+
+  /*
+   * Mahtab delivery quest configuration.
+   */
+  mahtabQuest: Object.freeze({
+    houseId: 'E',
+
+    audio: Object.freeze({
+      greeting: 'assets/audio/mahtab_greeting.mp3',
+      challenge: 'assets/audio/mahtab_challenge_intro.mp3',
+      question: 'assets/audio/mahtab_question_intro.mp3',
+      correct: 'assets/audio/mahtab_correct_answer.mp3'
+    })
   }),
 
   assets: Object.freeze({

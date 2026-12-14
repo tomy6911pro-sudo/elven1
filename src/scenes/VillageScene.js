@@ -24,6 +24,8 @@ import { ThirdPersonCamera } from '../camera/ThirdPersonCamera.js';
 import { TouchControls } from '../input/TouchControls.js';
 import { PerformanceGovernor } from '../graphics/PerformanceGovernor.js';
 import { IntroCinematic } from '../cinematics/IntroCinematic.js';
+import { FirstVillageQuest } from '../quests/FirstVillageQuest.js';
+import { MahtabQuest } from '../quests/MahtabQuest.js';
 
 const SPAWN = {
   x: 5.2,
@@ -53,10 +55,16 @@ export class VillageScene extends BaseScene {
 
     this.controls = null;
     this.intro = null;
+    this.firstQuest = null;
+    this.mahtabQuest = null;
+    this.houseDoors = [];
 
     this._storyCompleteHandler = null;
     this._storyCompleteReceived = false;
     this._sceneEntered = false;
+
+    // مدیریت موزیک پس‌زمینه دهکده
+    this.villageMusic = null;
   }
 
   async load(report) {
@@ -137,6 +145,7 @@ export class VillageScene extends BaseScene {
         'برپایی خانه‌ها',
         () => {
           houses = buildHouses(rng);
+          this.houseDoors = houses.doors;
 
           houses.colliders.forEach((collider) => {
             this.collision.add(collider);
@@ -321,6 +330,13 @@ export class VillageScene extends BaseScene {
       CONFIG.introCinematic
     );
 
+    this.firstQuest = new FirstVillageQuest(this, {
+      houseId: CONFIG.firstVillageQuest.arenHouseId,
+      audio: CONFIG.firstVillageQuest.audio
+    });
+
+    this.mahtabQuest = null;
+
     this.controls.releaseAll();
 
     if (this.controls.root) {
@@ -332,6 +348,9 @@ export class VillageScene extends BaseScene {
       );
     }
 
+    // شروع پخش لوپ و پیوسته موزیک دهکده با لود شدن صحنه
+    this._playVillageMusic();
+
     this._storyCompleteHandler = () => {
       if (
         this._storyCompleteReceived ||
@@ -342,12 +361,23 @@ export class VillageScene extends BaseScene {
 
       this._storyCompleteReceived = true;
 
-      this.intro.start().catch((error) => {
-        console.error(
-          '[ELVEN] Intro cinematic failed:',
-          error
-        );
-      });
+      this.intro.start()
+        .then(() => {
+          if (!this._sceneEntered) return;
+          this.firstQuest?.start();
+          this._startMahtabQuest();
+          // اطمینان از استمرار پخش موزیک بعد از اتمام اینترو
+          this._playVillageMusic();
+        })
+        .catch((error) => {
+          console.error('[ELVEN] Intro cinematic failed:', error);
+
+          if (this._sceneEntered) {
+            this.firstQuest?.start();
+            this._startMahtabQuest();
+            this._playVillageMusic();
+          }
+        });
     };
 
     window.addEventListener(
@@ -379,6 +409,57 @@ export class VillageScene extends BaseScene {
     }
   }
 
+  _playVillageMusic() {
+    const musicPath = CONFIG.audio?.villageMusic || 'assets/audio/village_theme.mp3';
+
+    if (!this.villageMusic) {
+      this.villageMusic = new Audio(musicPath);
+    }
+
+    this.villageMusic.loop = true;
+    this.villageMusic.volume = 0.22;
+
+    if (this.villageMusic.paused) {
+      this.villageMusic.play().catch(() => {
+        // برای مرورگرهایی که اتوپلی رو بلاک میکنن با اولین تاچ پخش میشه
+        const resumeOnTouch = () => {
+          if (this.villageMusic && this._sceneEntered) {
+            this.villageMusic.play().catch(() => {});
+          }
+          window.removeEventListener('pointerdown', resumeOnTouch);
+        };
+        window.addEventListener('pointerdown', resumeOnTouch, { once: true });
+      });
+    }
+  }
+
+  _startMahtabQuest() {
+    if (this.mahtabQuest || !this.firstQuest) return;
+
+    // سینی غذا بعد از سینماتیک سامن به آرِن وصل می‌شود
+    const tryStart = () => {
+      if (!this._sceneEntered) return;
+
+      const tray = this.firstQuest?.tray;
+      const hasTray = this.engine.state.get('inventory.foodTray', false);
+
+      if (!hasTray || !tray) {
+        window.setTimeout(tryStart, 400);
+        return;
+      }
+
+      this.mahtabQuest = new MahtabQuest(this, {
+        audio: CONFIG.mahtabQuest?.audio ?? {},
+        tray,
+        samen: this.firstQuest?.samen ?? null
+      });
+
+      this.mahtabQuest.start();
+    };
+
+    tryStart();
+  }
+
   exit() {
     this._sceneEntered = false;
 
@@ -390,6 +471,21 @@ export class VillageScene extends BaseScene {
 
       this._storyCompleteHandler = null;
     }
+
+    // متوقف کردن موزیک دهکده هنگام خروج
+    if (this.villageMusic) {
+      try {
+        this.villageMusic.pause();
+        this.villageMusic.currentTime = 0;
+      } catch (_) {}
+      this.villageMusic = null;
+    }
+
+    this.firstQuest?.dispose();
+    this.firstQuest = null;
+
+    this.mahtabQuest?.dispose();
+    this.mahtabQuest = null;
 
     this.intro?.dispose();
     this.intro = null;
@@ -403,15 +499,17 @@ export class VillageScene extends BaseScene {
   update(dt, time) {
     if (this.intro?.active) {
       this.intro.update(dt);
+    } else if (this.firstQuest?.meeting?.active) {
+      this.firstQuest.update(dt);
+    } else if (this.mahtabQuest?.cinematic?.active) {
+      this.mahtabQuest.update(dt);
     } else {
-      const stick =
-        this.controls?.poll() || ZERO_STICK;
+      const stick = this.controls?.poll() || ZERO_STICK;
 
-      this.player.update(
-        dt,
-        stick,
-        this.tpc.yaw
-      );
+      this.player.update(dt, stick, this.tpc.yaw);
+
+      this.firstQuest?.update(dt);
+      this.mahtabQuest?.update(dt);
     }
 
     this._followSun();
@@ -519,6 +617,20 @@ export class VillageScene extends BaseScene {
 
       this._storyCompleteHandler = null;
     }
+
+    if (this.villageMusic) {
+      try {
+        this.villageMusic.pause();
+        this.villageMusic.currentTime = 0;
+      } catch (_) {}
+      this.villageMusic = null;
+    }
+
+    this.firstQuest?.dispose();
+    this.firstQuest = null;
+
+    this.mahtabQuest?.dispose();
+    this.mahtabQuest = null;
 
     this.intro?.dispose();
     this.intro = null;

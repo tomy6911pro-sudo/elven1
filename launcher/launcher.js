@@ -16,9 +16,11 @@
   var VERSION = '1.0.0';
   var CFG = {
     manifestPath: 'launcher/manifest.json',
-    shellPath: 'index.html',            // single source of truth for the game's DOM (canvas + loading/error screens)
+    shellPath: 'index.html',            // single source of truth for the game's DOM (menu + canvas + loading/error screens)
     mainModule: 'src/main.js',
-    shellIds: ['game-root', 'loading-screen', 'error-screen'],
+    menuScript: 'src/ui/MainMenu.js',   // classic script: main menu + narrator page + the "start the game" signal
+    shellIds: ['elven-main-menu', 'game-root', 'loading-screen', 'error-screen'],
+    optionalShellIds: ['elven-main-menu'], // an older index.html without the menu must not block the game
     concurrency: 6,
     requestTimeoutMs: 20000,            // waiting for response headers
     stallTimeoutMs: 20000,              // no bytes received for this long => stalled
@@ -189,10 +191,34 @@
     var nodes = [];
     for (var i = 0; i < CFG.shellIds.length; i++) {
       var el = doc.getElementById(CFG.shellIds[i]);
-      if (!el) throw LErr('SHELL_FAILED', '#' + CFG.shellIds[i] + ' not found in ' + CFG.shellPath);
+      if (!el) {
+        // The menu is optional: without it the game still runs (it just starts without the narrator page).
+        if (CFG.optionalShellIds.indexOf(CFG.shellIds[i]) !== -1) continue;
+        throw LErr('SHELL_FAILED', '#' + CFG.shellIds[i] + ' not found in ' + CFG.shellPath);
+      }
       nodes.push(document.importNode(el, true));
     }
     nodes.forEach(function (n) { document.body.appendChild(n); });
+  }
+
+  // index.html loads the menu with <script defer src="...">, but only the markup is imported above, so the menu
+  // controller has to be loaded here. Without it the narrator page never dispatches "elven:story-complete" and the
+  // village would stay locked (no controls, no intro cinematic), so a failure is reported but not made fatal:
+  // VillageScene starts itself when the menu is missing entirely.
+  function loadMenu() {
+    if (!document.getElementById('elven-main-menu')) return Promise.resolve();
+    return new Promise(function (resolve) {
+      var s = document.createElement('script');
+      s.src = state.base + CFG.menuScript;
+      s.onload = function () { resolve(); };
+      s.onerror = function () {
+        console.warn('[ELVEN launcher] menu script missing:', CFG.menuScript);
+        var menu = document.getElementById('elven-main-menu');
+        if (menu && menu.parentNode) menu.parentNode.removeChild(menu); // no menu => the scene starts by itself
+        resolve();
+      };
+      document.head.appendChild(s);
+    });
   }
 
   /* ---------- main flow ---------- */
@@ -228,6 +254,7 @@
 
       ui.progress(97, 'در حال راه‌اندازی بازی…');
       mountShell(shellHtml);
+      await loadMenu();
 
       state.importing = true; // a failed dynamic import can be cached by the browser -> retry then needs a reload
       await import(state.base + CFG.mainModule);

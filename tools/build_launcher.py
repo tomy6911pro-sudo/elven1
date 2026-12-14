@@ -48,8 +48,9 @@ def walk(rel_dir):
 
 
 def entry(rel, full, required):
-    data = open(full, "rb").read()
-    return {"path": rel, "size": len(data), "required": required, "sha256": hashlib.sha256(data).hexdigest()[:16]}
+    # Size only: the launcher uses it for the progress bar and never verifies a hash, and a size is something a
+    # human can check by hand when the manifest is edited without Python (see docs/INSTALL-CPANEL.fa.md).
+    return {"path": rel, "size": os.path.getsize(full), "required": required}
 
 
 def build_manifest():
@@ -59,7 +60,7 @@ def build_manifest():
     for d in OPTIONAL_DIRS:
         if os.path.isdir(os.path.join(ROOT, d)):
             files += [entry(r, f, False) for r, f in walk(d)]
-    build = hashlib.sha256("".join(e["path"] + e["sha256"] for e in files).encode()).hexdigest()[:10]
+    build = hashlib.sha256("".join("%s:%d;" % (e["path"], e["size"]) for e in files).encode()).hexdigest()[:10]
     with open(MANIFEST, "w", encoding="utf-8") as f:
         json.dump({"version": build, "files": files}, f, indent=1, ensure_ascii=False)
         f.write("\n")

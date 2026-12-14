@@ -57,7 +57,6 @@ export class PlayerController {
       if (this.collision.resolve(p, this.cfg.radius, p.y) && this._blocked(p.x, p.z, _from.x, _from.z)) { p.x = _from.x; p.z = _from.z; }
     }
 
-    const moved = Math.hypot(p.x - _from.x, p.z - _from.z); void moved;
     this.speed = Math.hypot(this.vel.x, this.vel.y);
 
     const gy = groundHeight(p.x, p.z);

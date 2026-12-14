@@ -89,7 +89,7 @@ export class MathQuestionPanel {
       this.resolved = true;
       button.classList.add('is-correct');
       this.feedback.textContent = 'آفرین! درست بود.';
-      this.feedback.classList.add('is-good');
+      this.feedback.classList.add('is-correct');
       this._lock();
 
       window.setTimeout(() => {
@@ -102,7 +102,7 @@ export class MathQuestionPanel {
 
     button.classList.add('is-wrong');
     this.feedback.textContent = 'اشکالی نداره، یه بار دیگه فکر کن.';
-    this.feedback.classList.remove('is-good');
+    this.feedback.classList.remove('is-correct');
 
     window.setTimeout(() => {
       button.classList.remove('is-wrong');

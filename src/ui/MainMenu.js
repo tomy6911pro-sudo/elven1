@@ -9,14 +9,18 @@
 
   const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches === true;
 
+  // Same key the engine reads (src/graphics/GraphicsSettings.js) so the menu choice really applies on the next run.
+  const QUALITY_KEY = 'elven.graphics.quality';
+  const QUALITY_VALUES = ['high', 'medium', 'low'];
+
   try {
-    const saved = localStorage.getItem('elven.graphics.quality');
-    if (saved && ['high', 'medium', 'low'].includes(saved) && quality) quality.value = saved;
+    const saved = localStorage.getItem(QUALITY_KEY);
+    if (saved && QUALITY_VALUES.includes(saved) && quality) quality.value = saved;
   } catch (_) {}
 
   if (quality) {
     quality.addEventListener('change', () => {
-      try { localStorage.setItem('elven.graphics.quality', quality.value); } catch (_) {}
+      try { localStorage.setItem(QUALITY_KEY, quality.value); } catch (_) {}
     });
   }
 
@@ -404,6 +408,10 @@
     fadeOutMusic();
 
     story?.classList.remove('is-active');
+
+    // The village scene may finish loading after the story ends: remember it, because the one-shot
+    // "elven:story-complete" event would otherwise be missed and the player would stay locked.
+    window.__elvenStoryDone = true;
 
     window.dispatchEvent(new CustomEvent('elven:story-complete'));
   }

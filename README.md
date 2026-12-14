@@ -62,16 +62,26 @@ Serve over HTTPS (or localhost): ES modules do not run from `file://`.
   makes bundling with esbuild/rollup a one-command step.
 
 ## Honest status and limitations
-- NOT run in a real browser by the author: no Three.js copy was available offline, so rendering, lighting values
-  and performance are unverified. Static checks done: syntax of every module, import-path resolution, and
-  unit checks of the pure-logic modules. Expect to tune lighting/colours after the first real run.
-- Three.js is not bundled (see top). Persian font files are not bundled either: the UI falls back to
-  Vazirmatn/Tahoma/system fonts; drop a woff2 in `assets/fonts/` and load it via the AssetManager `font` type.
-- Test scene uses vertex colors and procedural geometry only (no texture maps, no wind animation).
+- Run in a real browser after the first upload; the lighting/colour values below were tuned from the first real run, but
+  any new material or light still needs a look on a phone (WebGL is much slower there).
+- NOT all of it is verified on a real device: the three GLB models, the narrator page timing on a low-end Android and
+  the iPhone Safari behaviour described in `docs/TESTING-ANDROID-IOS.fa.md` are unverified.
+- Persian font files are not bundled: the UI falls back to Vazirmatn/Tahoma/system fonts; drop a woff2 in
+  `assets/fonts/` and load it via the AssetManager `font` type.
 - Fullscreen API is unavailable on iPhone Safari. Anti-aliasing can only be chosen at startup.
 - After a WebGL context loss the environment map is rebuilt; other edge cases of context restore are untested.
-- Not implemented (by design): menus, controls, player, NPCs, dialogue, quests, math, combat, audio, save/load.
+- Not implemented yet: save/load (so «ادامه بازی» is disabled), settings for sound, combat, inventory UI beyond the tray.
+- Assets are heavy (~46 MB): the three characters are 34 MB of GLB. Draco/meshopt compression is the next step for
+  slow connections.
 
+## منوی اصلی و صفحهٔ روایت
+صفحه منوی اصلی در `index.html` و `css/main.css` پیاده‌سازی شده است. کنترل‌گر مستقل آن `src/ui/MainMenu.js` است و
+تصویر پس‌زمینه در `assets/images/elven-menu-bg.png` قرار دارد. «شروع بازی» صفحهٔ روایت را باز می‌کند و در پایان آن
+رویداد `elven:story-complete` صادر می‌شود که `VillageScene` منتظر آن است؛ موزیک دهکده از همان صفحه شروع می‌شود و
+سینماتیک آغازین آن را محو می‌کند، سپس صحنهٔ دهکده آن را با صدای بلندتر ادامه می‌دهد. کیفیت گرافیک انتخاب‌شده در
+`localStorage` (`elven.graphics.quality`) ذخیره می‌شود و موتور در اجرای بعدی همان را می‌خواند.
+گزینه ادامه بازی تا زمان اضافه شدن سیستم ذخیره/بارگذاری غیرفعال است.
 
-## منوی اصلی
-صفحه منوی اصلی در `index.html` و `css/main.css` پیاده‌سازی شده است. کنترل‌گر مستقل آن `src/ui/MainMenu.js` است و تصویر پس‌زمینه در `assets/images/elven-menu-bg.png` قرار دارد. گزینه ادامه بازی تا زمان اضافه شدن سیستم ذخیره/بارگذاری غیرفعال است؛ تنظیم کیفیت گرافیک فعال و ماندگار است.
+If the game is opened through `ELVEN.html`, the launcher imports the menu markup from `index.html` and loads
+`src/ui/MainMenu.js` itself (`CFG.menuScript`); if that file is missing the launcher removes the menu and the village
+starts on its own, so the player is never left without controls.

@@ -348,8 +348,8 @@ export class VillageScene extends BaseScene {
       );
     }
 
-    // شروع پخش لوپ و پیوسته موزیک دهکده با لود شدن صحنه
-    this._playVillageMusic();
+    // موزیک دهکده عمداً همین‌جا پخش نمی‌شود: صفحهٔ روایت (MainMenu) خودش همین آهنگ را پخش می‌کند و
+    // موقع پایان روایت آن را محو می‌کند. پخش دوباره اینجا باعث پخش هم‌زمان دو نسخه می‌شد.
 
     this._storyCompleteHandler = () => {
       if (
@@ -390,7 +390,15 @@ export class VillageScene extends BaseScene {
       new URLSearchParams(window.location.search)
         .get('skipStory') === '1';
 
-    if (skipStory) {
+    /*
+     * Without the narrator page (no menu in the page at all, or a menu that already finished before this
+     * scene entered) nothing would ever dispatch "elven:story-complete" and the player would be locked in
+     * place with hidden controls. Start the scene directly in that case.
+     */
+    const menuMissing =
+      !document.getElementById('elven-main-menu');
+
+    if (skipStory || menuMissing || window.__elvenStoryDone === true) {
       window.setTimeout(
         this._storyCompleteHandler,
         100
@@ -410,14 +418,17 @@ export class VillageScene extends BaseScene {
   }
 
   _playVillageMusic() {
-    const musicPath = CONFIG.audio?.villageMusic || 'assets/audio/village_theme.mp3';
+    const musicPath =
+      CONFIG.audio?.villageMusic ||
+      'assets/audio/village-music.mp3';
 
     if (!this.villageMusic) {
       this.villageMusic = new Audio(musicPath);
     }
 
     this.villageMusic.loop = true;
-    this.villageMusic.volume = 0.22;
+    this.villageMusic.volume =
+      CONFIG.audio?.villageVolume ?? 0.22;
 
     if (this.villageMusic.paused) {
       this.villageMusic.play().catch(() => {

@@ -5,6 +5,9 @@ export const QUALITY_PRESETS = Object.freeze({
   low:    { label: 'Low',    pixelRatioCap: 1,   antialias: false, shadows: { enabled: true, mapSize: 512,  type: 'pcf'  }, density: 0.5,  grass: 0.3, adaptive: { enabled: true, minScale: 0.5 } },
 });
 
+/** Also written by the main menu (src/ui/MainMenu.js): the choice there must survive into the next run. */
+export const QUALITY_STORAGE_KEY = 'elven.graphics.quality';
+
 export class GraphicsSettings {
   constructor(events, presetName) {
     this.events = events;
@@ -13,9 +16,20 @@ export class GraphicsSettings {
     this.setPreset(presetName, { silent: true });
   }
 
+  static storedPreset() {
+    try {
+      const saved = localStorage.getItem(QUALITY_STORAGE_KEY);
+      return saved && QUALITY_PRESETS[saved] ? saved : null;
+    } catch (err) {
+      return null; // private mode / storage disabled
+    }
+  }
+
   static pickDefault(capabilities, config) {
     const q = new URLSearchParams(location.search).get(config.graphics.queryParam);
     if (q && QUALITY_PRESETS[q]) return q;
+    const saved = GraphicsSettings.storedPreset();
+    if (saved) return saved;
     const d = config.graphics.defaultPreset;
     if (capabilities.softwareRenderer) return d.software;
     return capabilities.isMobile ? d.mobile : d.desktop;

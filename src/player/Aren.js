@@ -2,6 +2,9 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const MODEL_URL = './assets/models/characters/Aren_Final.glb';
+// Aren is the younger brother: he must stay a little shorter than Samen (2.15) and Mahtab (2.0),
+// so every character ends up at a known real-world height whatever the source model's scale is.
+const TARGET_HEIGHT = 1.85;
 
 export class Aren {
   constructor() {
@@ -25,9 +28,19 @@ export class Aren {
         const model = gltf.scene;
         this.model = model;
 
-        // در صورت بزرگ یا کوچک بودن مدل روی صحنه، فقط این مقدار scale و position.y را تنظیم کنید
-        model.scale.set(1, 1, 1);
-        model.position.set(0, 0, 0);
+        // Normalise: scale to TARGET_HEIGHT, centre the model on its own feet and put those feet at y = 0,
+        // exactly like Samen.js / Mahtab.js do. Without this the exported scale is anyone's guess.
+        const box = new THREE.Box3().setFromObject(model);
+        const size = new THREE.Vector3();
+        box.getSize(size);
+
+        const scaleFactor = TARGET_HEIGHT / (size.y || TARGET_HEIGHT);
+        model.scale.setScalar(scaleFactor);
+
+        box.setFromObject(model);
+        model.position.x = -((box.min.x + box.max.x) / 2);
+        model.position.z = -((box.min.z + box.max.z) / 2);
+        model.position.y = -box.min.y;
 
         model.traverse((child) => {
           if (child.isMesh) {
@@ -92,6 +105,9 @@ export class Aren {
       } else if (this.actions['Walking']) {
         this._playAction('Walking', 0.2);
       }
+    } else if (this.actions['Idle']) {
+      // Some exports do name their standing clip; prefer it over freezing the walk cycle's last pose.
+      this._playAction('Idle', 0.25);
     } else {
       // مدل شما کلیپ Idle ندارد؛ با توقف حرکت، انیمیشن فعلی به‌نرمی متوقف می‌شود
       this._stopActions(0.2);

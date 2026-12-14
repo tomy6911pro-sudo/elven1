@@ -102,6 +102,15 @@ export const CONFIG = Object.freeze({
   }),
 
   /*
+   * Background music. The same file is used by the narrator page (src/ui/MainMenu.js), which fades it out
+   * when the story ends; the village only starts it after the opening cinematic has finished.
+   */
+  audio: Object.freeze({
+    villageMusic: 'assets/audio/village-music.mp3',
+    villageVolume: 0.22
+  }),
+
+  /*
    * Opening cinematic audio.
    *
    * Put the files at:

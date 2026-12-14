@@ -1,0 +1,50 @@
+name: Deploy to GitHub Pages
+
+# ELVEN is a static, build-free site: the repository root IS the site. This workflow only copies the files that
+# are needed at runtime into an artifact and publishes it, so the game is live at
+# https://<owner>.github.io/<repo>/ without any cPanel upload.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Collect the site
+        run: |
+          set -e
+          mkdir -p _site
+          cp -R index.html css src vendor launcher assets _site/
+          cp ELVEN.html _site/
+          [ -f .htaccess ] && cp .htaccess _site/ || true
+          touch _site/.nojekyll
+
+      - id: pages
+        uses: actions/configure-pages@v5
+        with:
+          # Turns Pages on for this repository (build type: GitHub Actions) the first time this runs,
+          # so nobody has to flip the switch in Settings by hand.
+          enablement: true
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { backgroundMusic } from '../audio/BackgroundMusic.js';
 
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 
@@ -273,7 +274,15 @@ export class MahtabDeliveryCinematic {
       this._audios.push(audio);
 
       let finished = false;
+      let ducked = false;
       let prompt = null;
+
+      // موزیک فقط وقتی کم می‌شود که صدای کاراکتر واقعاً پخش شود
+      const duckMusic = () => {
+        if (ducked) return;
+        ducked = true;
+        backgroundMusic.duck();
+      };
 
       const removePrompt = () => {
         prompt?.remove();
@@ -288,6 +297,7 @@ export class MahtabDeliveryCinematic {
         audio.removeEventListener('error', onError);
         removePrompt();
         if (this._currentAudio === audio) this._currentAudio = null;
+        if (ducked) backgroundMusic.release();
         resolve();
       };
 
@@ -342,7 +352,12 @@ export class MahtabDeliveryCinematic {
           showRetry(error);
           return;
         }
-        Promise.resolve(playResult).then(removePrompt).catch(showRetry);
+        Promise.resolve(playResult)
+          .then(() => {
+            duckMusic();
+            removePrompt();
+          })
+          .catch(showRetry);
       };
 
       audio.addEventListener('ended', finish, { once: true });
@@ -376,6 +391,9 @@ export class MahtabDeliveryCinematic {
   }
 
   _clear() {
+    // سینماتیک بدون پایانِ گفتگو بسته شد: موزیک نباید در سطح کم‌شده بماند
+    backgroundMusic.releaseAll();
+
     this._audioPrompt?.remove();
     this._audioPrompt = null;
 

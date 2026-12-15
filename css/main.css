@@ -609,6 +609,16 @@ body{
   background:#17191e;
 }
 
+.elven-menu-quality input[type="range"]{
+  flex:1 1 auto;
+  max-width:180px;
+  height:28px;
+  margin:0;
+  accent-color:#d6a84f;
+  background:transparent;
+  cursor:pointer;
+}
+
 .elven-menu-note{
   color:#c5b79e;
   font-size:13px;
@@ -1394,6 +1404,163 @@ body{
   }
 }
 
+/* ---------- ELVEN star reward bar ---------- */
+
+.elven-star-bar{
+  position:fixed;
+  z-index:70;
+  top:max(14px,env(safe-area-inset-top));
+  right:max(14px,env(safe-area-inset-right));
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:8px 18px;
+  border:2px solid #f59e0b;
+  border-radius:30px;
+  color:#fff;
+  direction:rtl;
+  font-family:var(--font-ui);
+  font-size:16px;
+  font-weight:700;
+  pointer-events:none;
+  background:rgba(15,23,42,.85);
+  box-shadow:0 0 20px rgba(245,158,11,.4);
+  transform:scale(1);
+}
+
+.elven-star-bar.is-popping{
+  animation:elven-star-pop .45s cubic-bezier(.175,.885,.32,1.275);
+}
+
+.elven-star-bar .elven-star-icon{
+  font-size:24px;
+  color:#fbbf24;
+  filter:drop-shadow(0 0 6px #f59e0b);
+}
+
+@keyframes elven-star-pop{
+  0%{transform:scale(.8);}
+  55%{transform:scale(1.18);}
+  100%{transform:scale(1);}
+}
+
+/*
+ * Landscape: the top-right corner is the quest tracker's, so the star bar sits in the left corner
+ * (the movement joystick rests at the bottom left, so that corner is taken).
+ */
+@media (orientation:landscape){
+  .elven-star-bar{
+    top:max(10px,env(safe-area-inset-top));
+    left:max(12px,env(safe-area-inset-left));
+    right:auto;
+    padding:6px 14px;
+    font-size:14px;
+  }
+
+  .elven-star-bar .elven-star-icon{
+    font-size:20px;
+  }
+}
+
+@media (max-width:700px){
+  .elven-star-bar{
+    padding:6px 14px;
+    font-size:14px;
+  }
+
+  .elven-star-bar .elven-star-icon{
+    font-size:20px;
+  }
+}
+
+/* ---------- ELVEN in-game music control (src/ui/AudioPanel.js) ---------- */
+
+.elven-audio{
+  position:fixed;
+  z-index:32;
+  top:max(14px,env(safe-area-inset-top));
+  left:max(14px,env(safe-area-inset-left));
+  display:flex;
+  align-items:flex-start;
+  gap:8px;
+  direction:rtl;
+  font-family:var(--font-ui);
+}
+
+.elven-audio-btn{
+  width:40px;
+  height:40px;
+  padding:0;
+  border:1px solid rgba(229,193,116,.5);
+  border-radius:50%;
+  color:#f5deb1;
+  background:linear-gradient(145deg,rgba(32,25,18,.9),rgba(8,10,14,.86));
+  box-shadow:0 6px 18px rgba(0,0,0,.35);
+  font-size:17px;
+  line-height:1;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+
+.elven-audio-btn.is-off{
+  color:#8b7d68;
+  border-color:rgba(139,125,104,.45);
+}
+
+.elven-audio-panel{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:8px 12px;
+  border:1px solid rgba(229,193,116,.4);
+  border-radius:14px;
+  color:#f5deb1;
+  background:linear-gradient(145deg,rgba(24,20,16,.94),rgba(7,10,13,.92));
+  box-shadow:0 10px 26px rgba(0,0,0,.4);
+}
+
+.elven-audio-panel[hidden]{
+  display:none;
+}
+
+.elven-audio-label{
+  font-size:12px;
+  white-space:nowrap;
+}
+
+.elven-audio-panel input[type="range"]{
+  width:110px;
+  height:24px;
+  margin:0;
+  accent-color:#d6a84f;
+  cursor:pointer;
+}
+
+.elven-audio-value{
+  min-width:44px;
+  text-align:center;
+  font-size:12px;
+  font-weight:700;
+}
+
+/* Landscape: the movement joystick rests at the bottom left, the quest panel at the top right. */
+@media (orientation:landscape){
+  .elven-audio{
+    top:max(8px,env(safe-area-inset-top));
+    left:max(10px,env(safe-area-inset-left));
+  }
+
+  .elven-audio-btn{
+    width:34px;
+    height:34px;
+    font-size:15px;
+  }
+
+  .elven-audio-panel input[type="range"]{
+    width:90px;
+  }
+}
+
 /* ---------- ELVEN math question panel ---------- */
 
 .elven-math{
@@ -1452,6 +1619,12 @@ body{
   margin-bottom:20px;
   font-size:clamp(30px,7vw,44px);
   font-weight:800;
+  /*
+   * Left-to-right on purpose: the panel is RTL, but the equation must read operand, ×, operand, =, ? in exactly
+   * that order, which the browser's bidirectional layout would otherwise mirror.
+   */
+  direction:ltr;
+  unicode-bidi:isolate-override;
   text-shadow:0 0 16px rgba(255,207,112,.4);
 }
 

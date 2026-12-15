@@ -26,6 +26,8 @@ import { PerformanceGovernor } from '../graphics/PerformanceGovernor.js';
 import { IntroCinematic } from '../cinematics/IntroCinematic.js';
 import { FirstVillageQuest } from '../quests/FirstVillageQuest.js';
 import { MahtabQuest } from '../quests/MahtabQuest.js';
+import { backgroundMusic } from '../audio/BackgroundMusic.js';
+import { AudioPanel } from '../ui/AudioPanel.js';
 
 const SPAWN = {
   x: 5.2,
@@ -63,8 +65,8 @@ export class VillageScene extends BaseScene {
     this._storyCompleteReceived = false;
     this._sceneEntered = false;
 
-    // مدیریت موزیک پس‌زمینه دهکده
-    this.villageMusic = null;
+    // دکمهٔ ♪ برای تنظیم صدای موزیک داخل خود بازی
+    this.audioPanel = null;
   }
 
   async load(report) {
@@ -306,6 +308,8 @@ export class VillageScene extends BaseScene {
     this._sceneEntered = true;
     this._storyCompleteReceived = false;
 
+    this.audioPanel = new AudioPanel();
+
     this.controls = new TouchControls(this.engine, {
       sensitivity: CONFIG.cameraRig.sensitivity
     });
@@ -418,30 +422,10 @@ export class VillageScene extends BaseScene {
   }
 
   _playVillageMusic() {
-    const musicPath =
-      CONFIG.audio?.villageMusic ||
-      'assets/audio/village-music.mp3';
+    if (!this._sceneEntered) return;
 
-    if (!this.villageMusic) {
-      this.villageMusic = new Audio(musicPath);
-    }
-
-    this.villageMusic.loop = true;
-    this.villageMusic.volume =
-      CONFIG.audio?.villageVolume ?? 0.22;
-
-    if (this.villageMusic.paused) {
-      this.villageMusic.play().catch(() => {
-        // برای مرورگرهایی که اتوپلی رو بلاک میکنن با اولین تاچ پخش میشه
-        const resumeOnTouch = () => {
-          if (this.villageMusic && this._sceneEntered) {
-            this.villageMusic.play().catch(() => {});
-          }
-          window.removeEventListener('pointerdown', resumeOnTouch);
-        };
-        window.addEventListener('pointerdown', resumeOnTouch, { once: true });
-      });
-    }
+    // موزیک دهکده از src/audio/BackgroundMusic.js می‌آید تا سینماتیک‌ها بتوانند هنگام دیالوگ کمش کنند.
+    backgroundMusic.play();
   }
 
   _startMahtabQuest() {
@@ -484,13 +468,7 @@ export class VillageScene extends BaseScene {
     }
 
     // متوقف کردن موزیک دهکده هنگام خروج
-    if (this.villageMusic) {
-      try {
-        this.villageMusic.pause();
-        this.villageMusic.currentTime = 0;
-      } catch (_) {}
-      this.villageMusic = null;
-    }
+    backgroundMusic.stop();
 
     this.firstQuest?.dispose();
     this.firstQuest = null;
@@ -500,6 +478,9 @@ export class VillageScene extends BaseScene {
 
     this.intro?.dispose();
     this.intro = null;
+
+    this.audioPanel?.dispose();
+    this.audioPanel = null;
 
     this.controls?.dispose();
     this.controls = null;
@@ -629,13 +610,8 @@ export class VillageScene extends BaseScene {
       this._storyCompleteHandler = null;
     }
 
-    if (this.villageMusic) {
-      try {
-        this.villageMusic.pause();
-        this.villageMusic.currentTime = 0;
-      } catch (_) {}
-      this.villageMusic = null;
-    }
+    // موزیک دهکده هنگام خروج متوقف می‌شود (src/audio/BackgroundMusic.js)
+    backgroundMusic.stop();
 
     this.firstQuest?.dispose();
     this.firstQuest = null;
@@ -645,6 +621,9 @@ export class VillageScene extends BaseScene {
 
     this.intro?.dispose();
     this.intro = null;
+
+    this.audioPanel?.dispose();
+    this.audioPanel = null;
 
     this.controls?.dispose();
     this.controls = null;

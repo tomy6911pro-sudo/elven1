@@ -11,7 +11,7 @@ export function toFa(value) {
 export class MathQuestionPanel {
   constructor({
     parent = document.body,
-    question = '۷ × ۶ = ?',
+    question = '۷ × ۶ = ؟',
     options = [42, 36, 48],
     answer = 42,
     onAnswer = null

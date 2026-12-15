@@ -295,25 +295,7 @@ export class MahtabQuest {
     if (!starBar) {
       starBar = document.createElement('div');
       starBar.id = 'elven-star-bar';
-      starBar.style.position = 'fixed';
-      starBar.style.top = '18px';
-      starBar.style.right = '24px';
-      starBar.style.display = 'flex';
-      starBar.style.alignItems = 'center';
-      starBar.style.gap = '8px';
-      starBar.style.background = 'rgba(15, 23, 42, 0.85)';
-      starBar.style.border = '2px solid #f59e0b';
-      starBar.style.padding = '8px 18px';
-      starBar.style.borderRadius = '30px';
-      starBar.style.boxShadow = '0 0 20px rgba(245, 158, 11, 0.4)';
-      starBar.style.zIndex = '9999';
-      starBar.style.fontFamily = 'vazir, Tahoma, sans-serif';
-      starBar.style.color = '#fff';
-      starBar.style.fontSize = '18px';
-      starBar.style.fontWeight = 'bold';
-      starBar.style.direction = 'rtl';
-      starBar.style.transition =
-        'transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+      starBar.className = 'elven-star-bar';
 
       document.body.appendChild(starBar);
     }
@@ -322,14 +304,16 @@ export class MahtabQuest {
       n.toString().replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
 
     starBar.innerHTML =
-      `<span style="font-size:24px;color:#fbbf24;filter:drop-shadow(0 0 6px #f59e0b);">⭐</span>` +
+      '<span class="elven-star-icon">⭐</span>' +
       `<span>${persianDigits(starCount)} ستاره</span>`;
 
-    starBar.style.transform = 'scale(1.25)';
-
-    window.setTimeout(() => {
-      if (starBar) starBar.style.transform = 'scale(1.0)';
-    }, 350);
+    /*
+     * Placement and size live in css/main.css (.elven-star-bar): the top-right corner normally, and the left
+     * corner in landscape, where the top-right corner belongs to the quest tracker.
+     */
+    starBar.classList.remove('is-popping');
+    void starBar.offsetWidth; // restart the pop animation for the new count
+    starBar.classList.add('is-popping');
 
     const banner = document.createElement('div');
 

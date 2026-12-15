@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { BRIDGE, deckY, groundHeight, riverX } from '../world/village/VillageMap.js';
+import { getMusicVolume } from '../audio/MusicLevel.js';
+import { MusicTrack } from '../audio/MusicBus.js';
 
 const sleep = (milliseconds) =>
   new Promise((resolve) => window.setTimeout(resolve, milliseconds));
@@ -30,6 +32,18 @@ export class IntroCinematic {
 
     this.dialoguePath =
       options.dialoguePath || 'assets/audio/aren-intro.mp3';
+
+    /*
+     * Surface level comes from the one music level of the game (src/audio/MusicLevel.js), the same value the
+     * narrator page and the village use, so the slider in the menu governs this cinematic too.
+     */
+    this.musicVolume = options.musicVolume;
+
+    /*
+     * While Aren speaks the music drops by this factor, as it does for Samen and Mahtab
+     * (src/audio/BackgroundMusic.js), so the voices stay above the music.
+     */
+    this.duckFactor = options.duckFactor ?? 0.15;
 
     this.active = false;
     this.finished = false;
@@ -177,13 +191,15 @@ export class IntroCinematic {
   }
 
   _prepareAudio() {
-    this.music = new Audio(this.musicPath);
+    /*
+     * The music goes through MusicTrack (src/audio/MusicBus.js) because iOS Safari ignores
+     * HTMLAudioElement.volume: with a plain Audio element the cinematic music played at full level whatever
+     * the menu said. The spoken dialogue stays a plain Audio, at full volume, as it should be.
+     */
+    this.music = new MusicTrack(this.musicPath, { loop: true });
     this.dialogue = new Audio(this.dialoguePath);
 
-    this.music.preload = 'auto';
     this.dialogue.preload = 'auto';
-
-    this.music.loop = true;
     this.music.volume = 0;
 
     this.dialogue.loop = false;
@@ -195,7 +211,7 @@ export class IntroCinematic {
 
     try {
       await this.music.play();
-      this._fadeVolume(this.music, 0.18, 2200);
+      this._fadeVolume(this.music, this._surfaceVolume(), 2200);
     } catch (error) {
       /*
        * Missing or blocked background music must never stop the cinematic.
@@ -205,6 +221,13 @@ export class IntroCinematic {
         error
       );
     }
+  }
+
+  /** The music level chosen in the menu; options.musicVolume overrides it for a one-off cinematic. */
+  _surfaceVolume() {
+    return Number.isFinite(this.musicVolume)
+      ? this.musicVolume
+      : getMusicVolume();
   }
 
   async _showVillageViews(runId) {
@@ -329,10 +352,15 @@ export class IntroCinematic {
     if (!this.dialogue || !this._isCurrent(runId)) return;
 
     /*
-     * Music becomes quieter before the dialogue so Aren remains clear.
+     * The music drops while Aren speaks so his voice is heard above it; the town's own music
+     * (src/audio/BackgroundMusic.js) does the same for Samen and Mahtab.
      */
     if (this.music && !this.music.paused) {
-      this._fadeVolume(this.music, 0.075, 900);
+      this._fadeVolume(
+        this.music,
+        this._surfaceVolume() * this.duckFactor,
+        900
+      );
     }
 
     const playerY = groundHeight(BRIDGE.cx, BRIDGE.z);

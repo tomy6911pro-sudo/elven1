@@ -15,7 +15,7 @@ No changes to index.html or the game engine are required.
 The existing index.html already loads src/ui/MainMenu.js and css/main.css.
 
 Audio behavior:
-- background music starts at 12% volume
+- background music plays at 7.5% volume (the quiet bed level used under Aren's dialogue on the bridge)
 - narrator starts after the elder and parchment entrance
 - background music fades out when narration ends (or when narration is skipped)
 

@@ -3,12 +3,27 @@
  "files": [
   {
    "path": "index.html",
-   "size": 5863,
+   "size": 6334,
    "required": true
   },
   {
    "path": "src/config.js",
-   "size": 3253,
+   "size": 4011,
+   "required": true
+  },
+  {
+   "path": "src/audio/BackgroundMusic.js",
+   "size": 4600,
+   "required": true
+  },
+  {
+   "path": "src/audio/MusicBus.js",
+   "size": 5425,
+   "required": true
+  },
+  {
+   "path": "src/audio/MusicLevel.js",
+   "size": 2050,
    "required": true
   },
   {
@@ -28,17 +43,17 @@
   },
   {
    "path": "src/cinematics/IntroCinematic.js",
-   "size": 13779,
+   "size": 15058,
    "required": true
   },
   {
    "path": "src/cinematics/MahtabDeliveryCinematic.js",
-   "size": 11530,
+   "size": 11800,
    "required": true
   },
   {
    "path": "src/cinematics/SamenMeetingCinematic.js",
-   "size": 9003,
+   "size": 9700,
    "required": true
   },
   {
@@ -158,7 +173,7 @@
   },
   {
    "path": "src/quests/MahtabQuest.js",
-   "size": 11214,
+   "size": 10800,
    "required": true
   },
   {
@@ -173,7 +188,7 @@
   },
   {
    "path": "src/scenes/VillageScene.js",
-   "size": 16647,
+   "size": 16148,
    "required": true
   },
   {
@@ -198,7 +213,12 @@
   },
   {
    "path": "src/ui/MainMenu.js",
-   "size": 15514,
+   "size": 16338,
+   "required": true
+  },
+  {
+   "path": "src/ui/AudioPanel.js",
+   "size": 2857,
    "required": true
   },
   {
@@ -333,7 +353,7 @@
   },
   {
    "path": "css/main.css",
-   "size": 28532,
+   "size": 32169,
    "required": true
   },
   {

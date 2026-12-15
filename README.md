@@ -78,9 +78,24 @@ Serve over HTTPS (or localhost): ES modules do not run from `file://`.
 صفحه منوی اصلی در `index.html` و `css/main.css` پیاده‌سازی شده است. کنترل‌گر مستقل آن `src/ui/MainMenu.js` است و
 تصویر پس‌زمینه در `assets/images/elven-menu-bg.png` قرار دارد. «شروع بازی» صفحهٔ روایت را باز می‌کند و در پایان آن
 رویداد `elven:story-complete` صادر می‌شود که `VillageScene` منتظر آن است؛ موزیک دهکده از همان صفحه شروع می‌شود و
-سینماتیک آغازین آن را محو می‌کند، سپس صحنهٔ دهکده آن را با صدای بلندتر ادامه می‌دهد. کیفیت گرافیک انتخاب‌شده در
-`localStorage` (`elven.graphics.quality`) ذخیره می‌شود و موتور در اجرای بعدی همان را می‌خواند.
-گزینه ادامه بازی تا زمان اضافه شدن سیستم ذخیره/بارگذاری غیرفعال است.
+سینماتیک آغازین آن را محو می‌کند، سپس صحنهٔ دهکده همان آهنگ را ادامه می‌دهد.
+
+**صدای موزیک یک تنظیم دارد، نه چند تا — و از مسیر Web Audio پخش می‌شود.** Safari روی iPhone/iPad مقدار
+`HTMLAudioElement.volume` را نادیده می‌گیرد و هر صوتی را با صدای کامل پخش می‌کند؛ به همین دلیل هر بار که موزیک
+«کم» می‌شد روی گوشی هیچ تغییری شنیده نمی‌شد. حالا موزیک از `src/audio/MusicBus.js` (`MusicTrack` + `GainNode`)
+پخش می‌شود که روی iOS هم واقعاً اثر دارد و اگر مرورگر Web Audio نداشت به `element.volume` برمی‌گردد.
+
+عدد صدا در `src/audio/MusicLevel.js` نگه داشته می‌شود (`localStorage` → `elven.audio.musicLevel`، ۰ تا ۱۰۰) و
+`CONFIG.audio.maxVolume` سقف ۱۰۰٪ است. سه جا آن را می‌خوانند و هر سه یک عدد را می‌شنوند: اسلایدر «صدای موزیک» در
+تنظیمات منو (`#elven-music`)، دکمهٔ ♪ داخل بازی (`src/ui/AudioPanel.js`، گوشهٔ بالا-چپ)، و خود موزیک دهکده و
+سینماتیک آغازین. تغییر صدا همان لحظه شنیده می‌شود (رویداد `elven:music-level`) و پس از reload هم می‌ماند.
+هنگام صحبت آرِن، سامِن و مهتاب موزیک به ۱۵٪ همان سطح کم می‌شود و صدای گفتگوها همیشه روی حجم ۱ می‌ماند.
+
+کیفیت گرافیک انتخاب‌شده هم در `localStorage` (`elven.graphics.quality`) ذخیره می‌شود و موتور در اجرای بعدی همان را
+می‌خواند. گزینه ادامه بازی تا زمان اضافه شدن سیستم ذخیره/بارگذاری غیرفعال است.
+
+معمای خانم مهتاب همیشه چپ‌به‌راست نوشته می‌شود (`.elven-math-question` با `direction:ltr`) و نوار ستاره در حالت افقی
+به گوشهٔ بالا-چپ می‌رود، چون گوشهٔ بالا-راست جای پنل مأموریت است.
 
 If the game is opened through `ELVEN.html`, the launcher imports the menu markup from `index.html` and loads
 `src/ui/MainMenu.js` itself (`CFG.menuScript`); if that file is missing the launcher removes the menu and the village

@@ -1,4 +1,12 @@
-/* Standalone menu + narrator page controller. Does not import or modify the game engine. */
+/* Main menu + narrator page controller. Standalone: it does not touch the game engine. */
+import { QUALITY_STORAGE_KEY } from '../graphics/GraphicsSettings.js';
+import { MusicTrack } from '../audio/MusicBus.js';
+import {
+  getMusicLevel,
+  getMusicVolume,
+  setMusicLevel
+} from '../audio/MusicLevel.js';
+
 (() => {
   const root = document.getElementById('elven-main-menu');
   if (!root) return;
@@ -6,11 +14,12 @@
   const settings = document.getElementById('elven-settings');
   const exitDialog = document.getElementById('elven-exit');
   const quality = document.getElementById('elven-quality');
+  const musicSlider = document.getElementById('elven-music');
 
   const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches === true;
 
-  // Same key the engine reads (src/graphics/GraphicsSettings.js) so the menu choice really applies on the next run.
-  const QUALITY_KEY = 'elven.graphics.quality';
+  // The same key the engine reads, so the menu choice really applies on the next run.
+  const QUALITY_KEY = QUALITY_STORAGE_KEY;
   const QUALITY_VALUES = ['high', 'medium', 'low'];
 
   try {
@@ -21,6 +30,16 @@
   if (quality) {
     quality.addEventListener('change', () => {
       try { localStorage.setItem(QUALITY_KEY, quality.value); } catch (_) {}
+    });
+  }
+
+  // One music level for the whole game: this slider writes it, the players read it (src/audio/MusicLevel.js).
+  if (musicSlider) {
+    musicSlider.value = String(getMusicLevel());
+
+    musicSlider.addEventListener('input', () => {
+      setMusicLevel(musicSlider.value);
+      if (music) music.volume = getMusicVolume();
     });
   }
 
@@ -440,12 +459,13 @@
     if (continueButton) continueButton.hidden = true;
 
     narration = new Audio('assets/audio/narration.mp3');
-    music = new Audio('assets/audio/village-music.mp3');
+    // MusicTrack, not Audio: iOS Safari ignores HTMLAudioElement.volume, so the narrator's music would
+    // otherwise play at full level whatever the slider says.
+    music = new MusicTrack('assets/audio/village-music.mp3', { loop: true });
 
     narration.preload = 'auto';
-    music.preload = 'auto';
-    music.loop = true;
-    music.volume = 0.12;
+    // The same level the village and the opening cinematic use, so one slider governs all of them.
+    music.volume = getMusicVolume();
 
     try { await music.play(); } catch (_) {}
 

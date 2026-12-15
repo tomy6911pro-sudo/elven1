@@ -41,7 +41,10 @@
           <option value="high">زیاد</option><option value="medium" selected>متوسط</option><option value="low">کم</option>
         </select>
       </label>
-      <p class="elven-menu-note">تنظیم کیفیت برای اجرای بعدی ذخیره می‌شود. کنترل صدای بازی در مرحله بعد اضافه خواهد شد.</p>
+      <label class="elven-menu-quality">صدای موزیک
+        <input type="range" id="elven-music" min="0" max="100" step="1" value="5" aria-label="صدای موزیک پس‌زمینه">
+      </label>
+      <p class="elven-menu-note">هر دو تنظیم برای اجرای بعدی ذخیره می‌شوند. صدای موزیک همان لحظه هم تغییر می‌کند؛ اگر صفر بگذارید موزیک کاملاً خاموش می‌شود و صدای گفتگوها دست‌نخورده می‌ماند.</p>
       <button type="button" class="elven-menu-btn is-primary" data-elven-action="close-settings">بازگشت به منو</button>
     </div>
   </section>
@@ -97,7 +100,8 @@
 </div>
 
 <noscript><div class="noscript">ELVEN needs JavaScript. / برای اجرای بازی، جاوااسکریپت باید فعال باشد.</div></noscript>
-<script defer src="src/ui/MainMenu.js"></script>
+<!-- type="module": the menu shares the music level and the quality key with the engine (src/audio, src/graphics). -->
+<script type="module" src="src/ui/MainMenu.js"></script>
 <script type="module" src="src/main.js"></script>
 </body>
 </html>

@@ -209,6 +209,7 @@
     if (!document.getElementById('elven-main-menu')) return Promise.resolve();
     return new Promise(function (resolve) {
       var s = document.createElement('script');
+      s.type = 'module'; // the menu imports the shared music level and the quality key
       s.src = state.base + CFG.menuScript;
       s.onload = function () { resolve(); };
       s.onerror = function () {

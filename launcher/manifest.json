@@ -1,19 +1,24 @@
 {
- "version": "a7f3c91d05",
+ "version": "0e3706faa3",
  "files": [
   {
    "path": "index.html",
-   "size": 6334,
+   "size": 6081,
    "required": true
   },
   {
    "path": "src/config.js",
-   "size": 4011,
+   "size": 3841,
+   "required": true
+  },
+  {
+   "path": "src/main.js",
+   "size": 1214,
    "required": true
   },
   {
    "path": "src/audio/BackgroundMusic.js",
-   "size": 4600,
+   "size": 4244,
    "required": true
   },
   {
@@ -23,12 +28,7 @@
   },
   {
    "path": "src/audio/MusicLevel.js",
-   "size": 2050,
-   "required": true
-  },
-  {
-   "path": "src/main.js",
-   "size": 1214,
+   "size": 763,
    "required": true
   },
   {
@@ -43,17 +43,17 @@
   },
   {
    "path": "src/cinematics/IntroCinematic.js",
-   "size": 15058,
+   "size": 15141,
    "required": true
   },
   {
    "path": "src/cinematics/MahtabDeliveryCinematic.js",
-   "size": 11800,
+   "size": 12150,
    "required": true
   },
   {
    "path": "src/cinematics/SamenMeetingCinematic.js",
-   "size": 9700,
+   "size": 9623,
    "required": true
   },
   {
@@ -173,7 +173,7 @@
   },
   {
    "path": "src/quests/MahtabQuest.js",
-   "size": 10800,
+   "size": 10593,
    "required": true
   },
   {
@@ -188,7 +188,7 @@
   },
   {
    "path": "src/scenes/VillageScene.js",
-   "size": 16148,
+   "size": 15820,
    "required": true
   },
   {
@@ -213,17 +213,12 @@
   },
   {
    "path": "src/ui/MainMenu.js",
-   "size": 16338,
-   "required": true
-  },
-  {
-   "path": "src/ui/AudioPanel.js",
-   "size": 2857,
+   "size": 16004,
    "required": true
   },
   {
    "path": "src/ui/MathQuestionPanel.js",
-   "size": 3464,
+   "size": 3465,
    "required": true
   },
   {
@@ -353,7 +348,7 @@
   },
   {
    "path": "css/main.css",
-   "size": 32169,
+   "size": 30567,
    "required": true
   },
   {

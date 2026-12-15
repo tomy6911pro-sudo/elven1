@@ -102,22 +102,19 @@ export const CONFIG = Object.freeze({
   }),
 
   /*
-   * Background music level.
+   * Background music level (fixed, no manual control).
    *
-   * There is ONE music level for the whole game: the menu slider (#elven-music in index.html) sets a value
-   * from 0 to 100, and src/audio/MusicLevel.js turns it into an element volume. Every player — the village
-   * bed, the opening cinematic and the narrator page — reads that same value, so what you hear in the menu
-   * is what you hear in the village.
-   *
-   * maxVolume is what the slider's 100% means, and it is deliberately low: the village music is a bed under
-   * the voices, not a soundtrack. dialogueDuck is how far it drops while a character speaks, so Samen and
-   * Mahtab are always heard above it (src/audio/BackgroundMusic.js does the fading).
+   * Every background-music player — the village bed, the opening cinematic and the narrator page —
+   * reads the same fixed level from src/audio/MusicLevel.js: backgroundVolume (30%) normally, and
+   * dialogueVolume (15%) while a character speaks (BackgroundMusic/IntroCinematic do the fading),
+   * so Samen, Mahtab and Aren are always heard above the music.
    */
   audio: Object.freeze({
     villageMusic: 'assets/audio/village-music.mp3',
-    maxVolume: 0.6,
-    defaultLevel: 5,
-    dialogueDuck: 0.15
+    // Fixed levels (no manual slider/button): background music plays at 30%, and
+    // ducks to 15% while a character speaks, then returns to 30%.
+    backgroundVolume: 0.3,
+    dialogueVolume: 0.15
   }),
 
   /*
@@ -130,9 +127,8 @@ export const CONFIG = Object.freeze({
   introCinematic: Object.freeze({
     dialoguePath: 'assets/audio/aren-intro.mp3',
     musicPath: 'assets/audio/intro-music.mp3',
-    // How far the music drops while Aren speaks (the same idea as audio.dialogueDuck).
-    // Its own music level is not set here: it uses audio.maxVolume/defaultLevel like everything else.
-    duckFactor: 0.15
+    // How far the music drops while Aren speaks (only used when this cinematic gets its own musicVolume).
+    duckFactor: 0.5 // backgroundVolume (0.30) x 0.5 = dialogueVolume (0.15)
   }),
 
   /*

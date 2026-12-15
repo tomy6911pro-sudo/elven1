@@ -1,5 +1,5 @@
 import { CONFIG } from '../config.js';
-import { getMusicVolume } from './MusicLevel.js';
+import { getDuckedMusicVolume, getMusicVolume } from './MusicLevel.js';
 import { MusicTrack } from './MusicBus.js';
 
 /*
@@ -19,18 +19,10 @@ import { MusicTrack } from './MusicBus.js';
 const MUSIC_PATH =
   CONFIG.audio?.villageMusic || 'assets/audio/village-music.mp3';
 
-const DUCK_FACTOR = CONFIG.audio?.dialogueDuck ?? 0.15;
-
 class BackgroundMusic {
   constructor() {
     this.element = null;
     this.duckCount = 0;
-
-    // اسلایدر منو یا دکمهٔ ♪ وسط بازی هم اثر می‌گذارد: صدای موزیکِ در حال پخش دوباره تنظیم می‌شود.
-    window.addEventListener('elven:music-level', () => {
-      if (!this.element || this.element.paused) return;
-      this._fadeTo(this._targetVolume(), 350);
-    });
 
     // iOS تا اولین لمس اجازهٔ پخش نمی‌دهد؛ با اولین لمس، موزیکِ آماده‌شده راه می‌افتد.
     window.addEventListener('pointerdown', () => {
@@ -112,9 +104,8 @@ class BackgroundMusic {
   }
 
   _targetVolume() {
-    const level = getMusicVolume();
-
-    return this.duckCount > 0 ? level * DUCK_FACTOR : level;
+    // Fixed levels: 30% normally, 15% while a dialogue line is playing.
+    return this.duckCount > 0 ? getDuckedMusicVolume() : getMusicVolume();
   }
 
   _fadeTo(targetVolume, duration) {

@@ -27,7 +27,6 @@ import { IntroCinematic } from '../cinematics/IntroCinematic.js';
 import { FirstVillageQuest } from '../quests/FirstVillageQuest.js';
 import { MahtabQuest } from '../quests/MahtabQuest.js';
 import { backgroundMusic } from '../audio/BackgroundMusic.js';
-import { AudioPanel } from '../ui/AudioPanel.js';
 
 const SPAWN = {
   x: 5.2,
@@ -65,8 +64,6 @@ export class VillageScene extends BaseScene {
     this._storyCompleteReceived = false;
     this._sceneEntered = false;
 
-    // دکمهٔ ♪ برای تنظیم صدای موزیک داخل خود بازی
-    this.audioPanel = null;
   }
 
   async load(report) {
@@ -308,8 +305,6 @@ export class VillageScene extends BaseScene {
     this._sceneEntered = true;
     this._storyCompleteReceived = false;
 
-    this.audioPanel = new AudioPanel();
-
     this.controls = new TouchControls(this.engine, {
       sensitivity: CONFIG.cameraRig.sensitivity
     });
@@ -479,9 +474,6 @@ export class VillageScene extends BaseScene {
     this.intro?.dispose();
     this.intro = null;
 
-    this.audioPanel?.dispose();
-    this.audioPanel = null;
-
     this.controls?.dispose();
     this.controls = null;
 
@@ -621,9 +613,6 @@ export class VillageScene extends BaseScene {
 
     this.intro?.dispose();
     this.intro = null;
-
-    this.audioPanel?.dispose();
-    this.audioPanel = null;
 
     this.controls?.dispose();
     this.controls = null;

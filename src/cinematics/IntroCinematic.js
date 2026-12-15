@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { BRIDGE, deckY, groundHeight, riverX } from '../world/village/VillageMap.js';
-import { getMusicVolume } from '../audio/MusicLevel.js';
+import { getDuckedMusicVolume, getMusicVolume } from '../audio/MusicLevel.js';
 import { MusicTrack } from '../audio/MusicBus.js';
 
 const sleep = (milliseconds) =>
@@ -358,7 +358,7 @@ export class IntroCinematic {
     if (this.music && !this.music.paused) {
       this._fadeVolume(
         this.music,
-        this._surfaceVolume() * this.duckFactor,
+        Number.isFinite(this.musicVolume) ? this._surfaceVolume() * this.duckFactor : getDuckedMusicVolume(),
         900
       );
     }

@@ -1,11 +1,7 @@
 /* Main menu + narrator page controller. Standalone: it does not touch the game engine. */
 import { QUALITY_STORAGE_KEY } from '../graphics/GraphicsSettings.js';
 import { MusicTrack } from '../audio/MusicBus.js';
-import {
-  getMusicLevel,
-  getMusicVolume,
-  setMusicLevel
-} from '../audio/MusicLevel.js';
+import { getMusicVolume } from '../audio/MusicLevel.js';
 
 (() => {
   const root = document.getElementById('elven-main-menu');
@@ -14,7 +10,6 @@ import {
   const settings = document.getElementById('elven-settings');
   const exitDialog = document.getElementById('elven-exit');
   const quality = document.getElementById('elven-quality');
-  const musicSlider = document.getElementById('elven-music');
 
   const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches === true;
 
@@ -33,15 +28,7 @@ import {
     });
   }
 
-  // One music level for the whole game: this slider writes it, the players read it (src/audio/MusicLevel.js).
-  if (musicSlider) {
-    musicSlider.value = String(getMusicLevel());
-
-    musicSlider.addEventListener('input', () => {
-      setMusicLevel(musicSlider.value);
-      if (music) music.volume = getMusicVolume();
-    });
-  }
+  // Music level is fixed (30% / 15% duck) in src/audio/MusicLevel.js — no slider here anymore.
 
   let storyStarted = false;
   let narration;

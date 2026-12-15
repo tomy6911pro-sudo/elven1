@@ -1,5 +1,5 @@
 {
- "version": "d298493ffb",
+ "version": "dc952dfd46",
  "files": [
   {
    "path": "index.html",
@@ -18,7 +18,7 @@
   },
   {
    "path": "src/audio/BackgroundMusic.js",
-   "size": 4444,
+   "size": 4524,
    "required": true
   },
   {

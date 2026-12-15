@@ -36,7 +36,8 @@ class BackgroundMusic {
    * already buffered when play() is called after the story page.
    */
   preload() {
-    this._ensure().load();
+    // MusicTrack creates an Audio element with preload='auto'. Reuse it for playback.
+    this._ensure();
   }
 
   /**

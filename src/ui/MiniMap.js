@@ -116,7 +116,7 @@ export class MiniMap {
     const player = this.getPlayerPosition();
     const target = this.getTargetPosition();
 
-    if (!player || !target) return;
+    if (!player || (this.showRoute && !target)) return;
 
     const ctx = this.ctx;
     const w = this.canvas.width;

@@ -1,5 +1,5 @@
 {
- "version": "d444855df0",
+ "version": "d33b830228",
  "files": [
   {
    "path": "index.html",
@@ -233,7 +233,7 @@
   },
   {
    "path": "src/ui/MiniMap.js",
-   "size": 5773,
+   "size": 5793,
    "required": true
   },
   {

@@ -1,4 +1,4 @@
-import * as THREE from '../vendor/three/three.module.js';
+import * as THREE from 'three';
 import { QuestHud } from '../ui/QuestHud.js';
 import { MiniMap } from '../ui/MiniMap.js';
 import { MathQuestionPanel } from '../ui/MathQuestionPanel.js';

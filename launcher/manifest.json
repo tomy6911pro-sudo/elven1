@@ -1,5 +1,5 @@
 {
- "version": "5e76a3ec74",
+ "version": "d298493ffb",
  "files": [
   {
    "path": "index.html",
@@ -178,7 +178,7 @@
   },
   {
    "path": "src/quests/TreasureQuest.js",
-   "size": 18646,
+   "size": 18620,
    "required": true
   },
   {

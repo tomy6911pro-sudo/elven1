@@ -42,9 +42,8 @@ const CHEST_POSITIONS = [
   { x: 44, z: -12 }
 ];
 
-const GATE_POSITION = { x: 18, z: 34 };
-
-const STORAGE_KEY = 'elven.treasureQuest.v1';
+// End of the road from the east bridge bank into the mountains.
+const GATE_POSITION = { x: 68, z: 32 };
 const STAR_KEY = 'quests.mahtab.star';
 const TOTAL_STARS_KEY = 'stars';
 
@@ -64,21 +63,11 @@ const STONE_CSS = ['#38e1ff', '#c084fc', '#4ade80'];
 const INTERACT_RADIUS = 4.2;
 const MESSAGE_RADIUS = 6.5;
 
-function loadSaved() {
-  const blank = { activated: false, solvedStones: [], keys: 0, openedChests: [] };
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return blank;
-    const data = JSON.parse(raw);
-    return {
-      activated: Boolean(data.activated),
-      solvedStones: Array.isArray(data.solvedStones) ? data.solvedStones : [],
-      keys: Number(data.keys) || 0,
-      openedChests: Array.isArray(data.openedChests) ? data.openedChests : []
-    };
-  } catch (_) {
-    return blank;
-  }
+function addMesh(parent, geometry, material, x, y, z) {
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.position.set(x, y, z);
+  parent.add(mesh);
+  return mesh;
 }
 
 const KEY_SVG =
@@ -91,7 +80,8 @@ export class TreasureQuest {
     this.scene = scene;
     this.engine = scene.engine;
     this.state = scene.engine?.state;
-    this.saved = loadSaved();
+    this.keys = 0;
+    this.openedCount = 0;
 
     this.active = false; // مأموریت شروع شده (ستارهٔ مهتاب گرفته شده)
     this.locked = false; // موقع نمایش سؤال، حرکت قفل است
@@ -112,25 +102,18 @@ export class TreasureQuest {
 
   start() {
     if (this.disposed || this.active) return;
-    if (this.saved.activated || this._getState(STAR_KEY, false)) {
+    if (this._getState(STAR_KEY, false)) {
       this._activate(false);
     }
   }
 
-  // ---------- وضعیت و ذخیره ----------
+  // ---------- وضعیت همین اجرا ----------
   _getState(key, fallback) {
     return this.state && typeof this.state.get === 'function' ? this.state.get(key, fallback) : fallback;
   }
 
   _setState(key, value) {
     if (this.state && typeof this.state.set === 'function') this.state.set(key, value);
-  }
-
-  _save() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.saved));
-    } catch (_) { /* ذخیره در دسترس نیست */ }
-    this._setState('treasureQuest', { ...this.saved });
   }
 
   _later(fn, ms) {
@@ -167,6 +150,15 @@ export class TreasureQuest {
       );
       base.position.y = 0.35;
       stone.add(base);
+      const carved = new THREE.MeshStandardMaterial({ color: 0x38464a, roughness: 0.88, flatShading: true });
+      addMesh(stone, new THREE.CylinderGeometry(1.45, 1.69, 0.23, 8), carved, 0, 0.77, 0);
+      const shardGeo = new THREE.OctahedronGeometry(0.45);
+      for (let j = 0; j < 5; j++) {
+        const a = j * Math.PI * 2 / 5;
+        const shard = addMesh(stone, shardGeo, crystal.material, Math.cos(a)*1.2, 1.04, Math.sin(a)*1.2);
+        shard.scale.y = 1.45 + (j % 3) * 0.3;
+        shard.rotation.set(Math.sin(a)*0.37, a, -Math.cos(a)*0.37);
+      }
 
       const ring = new THREE.Mesh(
         new THREE.TorusGeometry(1.55, 0.09, 10, 40),
@@ -175,13 +167,19 @@ export class TreasureQuest {
       ring.rotation.x = Math.PI / 2;
       ring.position.y = 0.12;
       stone.add(ring);
+      const runeGeo = new THREE.BoxGeometry(0.11, 0.32, 0.09);
+      for (let j = 0; j < 8; j++) {
+        const a = (j + 0.5) * Math.PI / 4;
+        const rune = addMesh(stone, runeGeo, ring.material, Math.sin(a)*1.82, 0.39, Math.cos(a)*1.82);
+        rune.rotation.set(-0.5, a, j % 2 ? 0.4 : -0.4, 'YXZ');
+      }
 
       const light = new THREE.PointLight(STONE_COLORS[i], 14, 11, 1.8);
       light.position.y = 2;
       stone.add(light);
 
       group.add(stone);
-      this.stones.push({ index: i, ...pos, root: stone, crystal, ring, solved: this.saved.solvedStones.includes(i) });
+      this.stones.push({ index: i, ...pos, root: stone, crystal, ring, solved: false });
     });
 
     CHEST_POSITIONS.forEach((pos, i) => {
@@ -199,23 +197,28 @@ export class TreasureQuest {
 
       const lidPivot = new THREE.Group();
       lidPivot.position.set(0, 1.05, -0.62);
-      const lid = new THREE.Mesh(new THREE.BoxGeometry(1.95, 0.42, 1.3), wood);
-      lid.position.set(0, 0.21, 0.62);
-      lidPivot.add(lid);
+      const darkWood = new THREE.MeshStandardMaterial({ color: 0x4a2314, roughness: 0.9 });
+      const lid = addMesh(lidPivot, new THREE.CylinderGeometry(0.65, 0.65, 1.95, 10, 1, false, 0, Math.PI), wood, 0, 0, 0.62);
+      lid.rotation.z = Math.PI / 2;
       chest.add(lidPivot);
-
-      const band = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.5, 1.32), gold);
-      band.position.y = 0.66;
-      chest.add(band);
-
-      const lock = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.5, 0.16), gold);
-      lock.position.set(0, 0.95, 0.68);
-      chest.add(lock);
+      for (const x of [-0.68, 0.68]) {
+        const strap = addMesh(lidPivot, new THREE.CylinderGeometry(0.68, 0.68, 0.16, 10, 1, true, 0, Math.PI), gold, x, 0, 0.62);
+        strap.rotation.z = Math.PI / 2;
+        for (const z of [-0.64, 0.64]) {
+          addMesh(chest, new THREE.BoxGeometry(0.16, 1.04, 0.07), gold, x, 0.55, z);
+          for (const y of [0.21, 0.85]) addMesh(chest, new THREE.SphereGeometry(0.055, 6, 4), gold, x, y, z + Math.sign(z)*0.04);
+        }
+      }
+      for (const y of [0.32, 0.60, 0.86]) {
+        for (const z of [-0.63, 0.63]) addMesh(chest, new THREE.BoxGeometry(1.88, 0.035, 0.018), darkWood, 0, y, z);
+      }
+      addMesh(chest, new THREE.CylinderGeometry(0.23, 0.23, 0.12, 8), gold, 0, 0.94, 0.69).rotation.x = Math.PI / 2;
+      addMesh(chest, new THREE.BoxGeometry(0.075, 0.16, 0.028), darkWood, 0, 0.94, 0.76);
 
       group.add(chest);
       this.chests.push({
         index: i, ...pos, root: chest, lidPivot,
-        opened: this.saved.openedChests.includes(i)
+        opened: false
       });
     });
 
@@ -223,51 +226,58 @@ export class TreasureQuest {
     const gy = groundHeight(GATE_POSITION.x, GATE_POSITION.z);
     const gate = new THREE.Group();
     gate.position.set(GATE_POSITION.x, gy, GATE_POSITION.z);
+    gate.rotation.y = Math.atan2(-11, -9);
+    const oldStone = [0x53465f, 0x696073, 0x7f7386].map(color =>
+      new THREE.MeshStandardMaterial({ color, roughness: 0.89, flatShading: true }));
+    const bronze = new THREE.MeshStandardMaterial({ color: 0xa57a48, roughness: 0.49, metalness: 0.35 });
 
-    const pillarMat = new THREE.MeshStandardMaterial({ color: 0x78716c, roughness: 0.9 });
-    [-2.1, 2.1].forEach((x) => {
-      const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.9, 5.4, 0.9), pillarMat);
-      pillar.position.set(x, 2.7, 0);
-      gate.add(pillar);
-    });
-    const lintel = new THREE.Mesh(new THREE.BoxGeometry(5.4, 0.8, 0.9), pillarMat);
-    lintel.position.y = 5.5;
-    gate.add(lintel);
+    const block = new THREE.BoxGeometry(1.05, 0.53, 1.12);
+    for (const x of [-2.1, 2.1]) {
+      addMesh(gate, new THREE.BoxGeometry(1.65, 0.55, 1.55), oldStone[0], x, 0.16, 0);
+      for (let j = 0; j < 6; j++) {
+        const brick = addMesh(gate, block, oldStone[j % 3], x, 0.63 + j * 0.55, 0);
+        brick.rotation.y = (j % 2 ? -1 : 1) * 0.04;
+      }
+      addMesh(gate, new THREE.BoxGeometry(1.16, 0.22, 1.22), bronze, x, 3.45, 0);
+    }
+    for (let j = 0; j <= 10; j++) {
+      const a = j * Math.PI / 10;
+      const brick = addMesh(gate, block, oldStone[j % 3], 2.1*Math.cos(a), 3.5 + 2.1*Math.sin(a), 0);
+      brick.rotation.z = a;
+      if (j === 5) brick.scale.set(1.35, 1.16, 1.17);
+    }
+    const doorMat = new THREE.MeshStandardMaterial({ color: 0x392643, roughness: 0.82 });
+    for (let j = -4; j <= 4; j++) {
+      const x = j * 0.36;
+      const h = 3.45 + Math.sqrt(1.67**2 - x*x);
+      addMesh(gate, new THREE.BoxGeometry(0.35, h, 0.27), doorMat, x, h/2, 0);
+    }
+    for (const y of [0.7, 2.9]) addMesh(gate, new THREE.BoxGeometry(3.46, 0.13, 0.37), bronze, 0, y, 0);
 
     const ring = new THREE.Mesh(
       new THREE.TorusGeometry(1.7, 0.16, 12, 48),
       new THREE.MeshStandardMaterial({ color: 0xa855f7, emissive: 0xa855f7, emissiveIntensity: 1.1 })
     );
-    ring.position.y = 2.9;
+    ring.position.set(0, 2.9, 0.32);
     gate.add(ring);
 
     const veil = new THREE.Mesh(
       new THREE.CircleGeometry(1.6, 40),
       new THREE.MeshBasicMaterial({ color: 0x7e22ce, transparent: true, opacity: 0.35, side: THREE.DoubleSide })
     );
-    veil.position.y = 2.9;
+    veil.position.set(0, 2.9, 0.30);
     gate.add(veil);
 
     const crystal = new THREE.Mesh(
       new THREE.OctahedronGeometry(0.5, 0),
       new THREE.MeshStandardMaterial({ color: 0xd8b4fe, emissive: 0xa855f7, emissiveIntensity: 1.2 })
     );
-    crystal.position.y = 6.5;
+    crystal.position.y = 6.15;
     gate.add(crystal);
 
     group.add(gate);
     this.gate = { ...GATE_POSITION, root: gate, ring, crystal };
 
-    this._applySavedVisibility();
-  }
-
-  _applySavedVisibility() {
-    for (const s of this.stones) {
-      s.root.visible = !s.solved;
-    }
-    for (const c of this.chests) {
-      c.root.visible = !c.opened;
-    }
   }
 
   // ---------- رابط کاربری ----------
@@ -291,7 +301,7 @@ export class TreasureQuest {
   }
 
   _refreshKeyHud() {
-    const n = this.saved.keys;
+    const n = this.keys;
     this.keyHud.hidden = !(this.active && n > 0);
     this._keyCountEl.textContent = n.toString().replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
   }
@@ -299,8 +309,8 @@ export class TreasureQuest {
   _activate(announce) {
     if (this.active || this.disposed) return;
     this.active = true;
-    this.saved.activated = true;
-    this._save();
+    this.scene.mahtabQuest?.hud?.hide();
+    this.scene.mahtabQuest?.minimap?.hide();
     this._root.visible = true;
 
     this.minimap = new MiniMap({
@@ -316,7 +326,7 @@ export class TreasureQuest {
     if (announce) {
       this.hud.showQuest(MESSAGES.start);
     } else {
-      this.hud.setObjective(this.saved.openedChests.length >= 3 ? MESSAGES.gate : 'سنگ جادویی پیدا کن و کلید بگیر');
+      this.hud.setObjective(this.openedCount >= 3 ? MESSAGES.gate : 'سنگ جادویی پیدا کن و کلید بگیر');
     }
   }
 
@@ -417,7 +427,7 @@ export class TreasureQuest {
       const d = Math.hypot(player.x - c.x, player.z - c.z);
       if (d <= MESSAGE_RADIUS && this._msgKey !== `chest${c.index}`) {
         this._msgKey = `chest${c.index}`;
-        if (this.saved.keys <= 0) this.hud.showQuest(MESSAGES.chestLocked);
+        if (this.keys <= 0) this.hud.showQuest(MESSAGES.chestLocked);
       }
       if (d <= INTERACT_RADIUS) near = { type: 'chest', item: c };
     }
@@ -462,9 +472,7 @@ export class TreasureQuest {
     if (this.disposed) return;
 
     stone.solved = true;
-    if (!this.saved.solvedStones.includes(stone.index)) this.saved.solvedStones.push(stone.index);
-    this.saved.keys += 1;
-    this._save();
+    this.keys += 1;
 
     stone.root.visible = false;
     this._refreshMarkers();
@@ -514,14 +522,13 @@ export class TreasureQuest {
 
   // ---------- صندوق ----------
   _openChest(chest) {
-    if (this.saved.keys <= 0) {
+    if (this.keys <= 0) {
       this.hud.showQuest(MESSAGES.chestLocked);
       return;
     }
-    this.saved.keys -= 1;
-    if (!this.saved.openedChests.includes(chest.index)) this.saved.openedChests.push(chest.index);
+    this.keys -= 1;
+    this.openedCount += 1;
     chest.opened = true;
-    this._save();
 
     chest.lidPivot.rotation.x = -1.9;
     this._later(() => { chest.root.visible = false; }, 900);
@@ -534,7 +541,7 @@ export class TreasureQuest {
     this.interactBtn.hidden = true;
     this._near = null;
     this.hud.setObjective(
-      this.saved.openedChests.length >= 3 ? MESSAGES.gate : 'صندوق باز شد! صندوق بعدی کجاست؟'
+      this.openedCount >= 3 ? MESSAGES.gate : 'صندوق باز شد! صندوق بعدی کجاست؟'
     );
   }
 

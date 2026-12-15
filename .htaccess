@@ -1,0 +1,22 @@
+# Optional hardening for cPanel / Apache. Every block is guarded, so the game
+# still works if your host ignores or restricts any of it.
+AddType application/javascript .js .mjs
+AddType model/gltf-binary .glb
+AddType model/gltf+json .gltf
+AddDefaultCharset UTF-8
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json model/gltf+json
+</IfModule>
+
+# --- Phase 2 (ELVEN.html launcher) -----------------------------------------------------------------------------
+# A page opened from file:// has the origin "null", so the browser only lets it read files from this host when the
+# server answers with CORS headers. "always" also puts them on 404/403 replies, so the launcher can tell
+# "file missing" from "server unreachable". Needs Apache mod_headers (enabled on practically every cPanel host).
+<IfModule mod_headers.c>
+  Header always set Access-Control-Allow-Origin "*"
+  Header always set Cross-Origin-Resource-Policy "cross-origin"
+  # Code is revalidated on every start (cheap 304) so a new upload reaches students immediately.
+  <FilesMatch "\.(html|js|json|css)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>

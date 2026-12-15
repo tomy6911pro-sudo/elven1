@@ -1,0 +1,60 @@
+name: Deploy to GitHub Pages
+
+# ELVEN is a static, build-free site: the repository root IS the site. This workflow only copies the files that
+# are needed at runtime into an artifact and publishes it, so the game is live at
+# https://<owner>.github.io/<repo>/ without any cPanel upload.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Collect the site
+        run: |
+          set -e
+          mkdir -p _site
+          cp -R index.html css src vendor launcher assets _site/
+          cp ELVEN.html _site/
+          [ -f .htaccess ] && cp .htaccess _site/ || true
+          touch _site/.nojekyll
+
+      # Tries to turn Pages on (build type: GitHub Actions) by itself. On repositories whose GITHUB_TOKEN may not
+      # create a Pages site ("Resource not accessible by integration") this step is skipped and Pages simply has to
+      # be switched on once by hand: Settings -> Pages -> Source: GitHub Actions. After that every push deploys.
+      - name: Enable Pages
+        id: pages
+        continue-on-error: true
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      # Pages is not switched on yet: publish nothing and say so instead of failing every push.
+      - name: Pages is not enabled yet
+        if: steps.pages.outputs.base_url == ''
+        run: |
+          echo "::notice title=GitHub Pages is off::Open Settings -> Pages -> Source: GitHub Actions once; from then on every push deploys this site."
+
+      - id: deployment
+        if: steps.pages.outputs.base_url != ''
+        uses: actions/deploy-pages@v4

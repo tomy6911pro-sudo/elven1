@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#07080c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ELVEN — الون</title>
+<style>
+/* Self-contained on purpose: this file must look right before anything has been downloaded. */
+:root{--ev-bg:#07080c;--ev-gold:#d9b66f;--ev-gold-hi:#f0d594;--ev-gold-dim:#8f7440;--ev-mist:#9fb4c4;--ev-ink:#e8dfcc;--ev-bad:#e8998a;--ev-ok:#8fd19a;
+  --ev-font:"Vazirmatn","Vazir","IRANSans","Segoe UI",Tahoma,"Noto Naskh Arabic",system-ui,sans-serif;--ev-title:"Cinzel","Trajan Pro","Palatino Linotype","Book Antiqua",Georgia,serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--ev-bg);color:var(--ev-ink);font-family:var(--ev-font);overflow:hidden;overscroll-behavior:none;
+  -webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{position:fixed;inset:0;touch-action:none;-webkit-user-select:none;user-select:none}
+
+#ev-splash{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background:radial-gradient(110% 85% at 50% 36%,rgba(48,80,88,.55) 0%,rgba(14,20,30,0) 62%),radial-gradient(80% 55% at 50% 115%,rgba(130,84,28,.30),transparent 70%),linear-gradient(#0b0f17,#06070a);
+  transition:opacity .35s ease}
+#ev-splash::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.7) 100%)}
+#ev-splash.ev-out{opacity:0;pointer-events:none}
+.ev-content{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:.35rem;width:min(460px,86vw)}
+.ev-emblem{width:min(34vh,150px);height:auto;color:var(--ev-gold);filter:drop-shadow(0 0 14px rgba(217,182,111,.35));margin-bottom:.4rem}
+.ev-ring{transform-origin:100px 100px;animation:ev-spin 46s linear infinite}
+.ev-title{margin:0;font:600 clamp(30px,9vh,56px)/1 var(--ev-title);letter-spacing:.32em;padding-inline-start:.32em;color:var(--ev-gold-hi);text-shadow:0 0 24px rgba(240,213,148,.35),0 2px 0 #3a2c12}
+.ev-sub{margin:0 0 1.1rem;font-size:clamp(14px,3.6vh,20px);letter-spacing:.1em;color:var(--ev-mist)}
+.ev-progress{direction:rtl;width:100%;height:3px;border-radius:2px;overflow:hidden;background:rgba(217,182,111,.18)}
+.ev-bar{height:100%;transform-origin:right center;transform:scaleX(0);transition:transform .25s ease;background:linear-gradient(270deg,var(--ev-gold-dim),var(--ev-gold-hi));box-shadow:0 0 12px rgba(240,213,148,.7)}
+.ev-meta{display:flex;justify-content:space-between;gap:.8rem;width:100%;margin-top:.55rem;font-size:clamp(11px,2.8vh,14px);color:var(--ev-mist)}
+.ev-conn{display:flex;align-items:center;gap:.45rem;margin-top:.5rem;font-size:clamp(10px,2.5vh,13px);color:var(--ev-mist);opacity:.9}
+.ev-dot{width:8px;height:8px;border-radius:50%;background:var(--ev-gold-dim);box-shadow:0 0 8px currentColor}
+.ev-conn[data-s=checking] .ev-dot{background:var(--ev-gold);animation:ev-blink 1s ease-in-out infinite}
+.ev-conn[data-s=ok] .ev-dot{background:var(--ev-ok);color:var(--ev-ok)}
+.ev-conn[data-s=bad] .ev-dot{background:var(--ev-bad);color:var(--ev-bad)}
+.ev-build{position:absolute;z-index:2;bottom:max(10px,env(safe-area-inset-bottom));inset-inline-end:14px;font:11px ui-monospace,Menlo,monospace;opacity:.45;direction:ltr}
+.ev-embers i{position:absolute;bottom:-12px;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;opacity:0;background:#ffb85c;box-shadow:0 0 8px 2px rgba(255,170,70,.55);animation:ev-ember var(--d) linear var(--t) infinite}
+
+#ev-error{display:none;width:100%;max-height:100%;overflow:auto;padding:1rem 1.2rem;border:1px solid rgba(217,182,111,.35);border-radius:10px;background:rgba(10,12,18,.88);touch-action:auto;-webkit-user-select:text;user-select:text}
+#ev-error h2{margin:0 0 .4rem;font-size:clamp(16px,4.6vh,22px);color:var(--ev-gold-hi)}
+#ev-error p{margin:.25rem 0;line-height:1.7;font-size:clamp(12px,3.3vh,15px)}
+#ev-error .ev-en{direction:ltr;text-align:left;color:var(--ev-mist);font-size:clamp(11px,2.9vh,13px)}
+#ev-error .ev-hint{direction:ltr;text-align:left;color:var(--ev-gold-dim);font-size:11px}
+#ev-error details{direction:ltr;margin-top:.4rem;font-size:11px;color:var(--ev-mist)}
+#ev-error pre{white-space:pre-wrap;word-break:break-word;margin:.3rem 0 0;max-height:22vh;overflow:auto;font:11px/1.4 ui-monospace,Menlo,monospace}
+#ev-retry{margin-top:.7rem;width:100%;min-height:46px;padding:.6rem 1rem;border:1px solid var(--ev-gold);border-radius:8px;background:rgba(217,182,111,.12);color:var(--ev-gold-hi);font:600 clamp(14px,3.8vh,17px) var(--ev-font);cursor:pointer}
+#ev-retry:active{background:rgba(217,182,111,.28)}
+#ev-splash.ev-failed .ev-progress,#ev-splash.ev-failed .ev-meta,#ev-splash.ev-failed .ev-conn{display:none}
+#ev-splash.ev-failed #ev-error{display:block}
+#ev-splash.ev-failed .ev-emblem{width:min(18vh,70px)}
+#ev-splash.ev-failed .ev-title,#ev-splash.ev-failed .ev-sub{display:none}
+
+/* Landscape only: a full cover in portrait on touch devices. */
+#ev-rotate{display:none;position:fixed;inset:0;z-index:300;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:2rem;text-align:center;background:#07080c;color:var(--ev-ink)}
+#ev-rotate svg{width:84px;height:84px;color:var(--ev-gold);animation:ev-tilt 2.4s ease-in-out infinite}
+#ev-rotate p{margin:0;line-height:1.8;font-size:17px}
+#ev-rotate small{color:var(--ev-mist);direction:ltr;display:block;font-size:12px;margin-top:.2rem}
+@media (orientation:portrait) and (pointer:coarse){#ev-rotate{display:flex}}
+
+@keyframes ev-spin{to{transform:rotate(360deg)}}
+@keyframes ev-blink{50%{opacity:.25}}
+@keyframes ev-tilt{0%,15%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}
+@keyframes ev-ember{0%{transform:translate(0,0);opacity:0}12%{opacity:.9}100%{transform:translate(26px,-108vh);opacity:0}}
+@media (max-height:480px){.ev-emblem{width:min(30vh,110px);margin-bottom:0}.ev-sub{margin-bottom:.5rem}}
+@media (prefers-reduced-motion:reduce){.ev-ring,.ev-embers i,#ev-rotate svg{animation:none}}
+</style>
+</head>
+<body>
+
+<div id="ev-splash" role="status" aria-live="polite">
+  <div class="ev-embers" aria-hidden="true">
+    <i style="--x:6%;--d:11s;--s:3px;--t:0s"></i><i style="--x:18%;--d:14s;--s:2px;--t:3s"></i><i style="--x:30%;--d:10s;--s:4px;--t:6s"></i>
+    <i style="--x:44%;--d:12s;--s:3px;--t:8s"></i><i style="--x:57%;--d:10s;--s:3px;--t:2s"></i><i style="--x:70%;--d:11s;--s:2px;--t:5s"></i>
+    <i style="--x:82%;--d:14s;--s:3px;--t:9s"></i><i style="--x:94%;--d:10s;--s:3px;--t:6s"></i>
+  </div>
+  <div class="ev-content">
+    <svg class="ev-emblem" viewBox="0 0 200 200" aria-hidden="true">
+      <g fill="none" stroke="currentColor" stroke-linecap="round">
+        <circle cx="100" cy="100" r="93" stroke-width="1.2"/>
+        <circle class="ev-ring" cx="100" cy="100" r="84" stroke-width="2" stroke-dasharray="2 9"/>
+        <circle cx="100" cy="100" r="64" stroke-width="1" opacity=".7"/>
+        <path d="M100 42C130 78 130 122 100 158C70 122 70 78 100 42Z" stroke-width="2"/>
+        <path d="M100 42V158" stroke-width="1" opacity=".6"/>
+        <path d="M42 100C78 70 122 70 158 100C122 130 78 130 42 100Z" stroke-width="1.4" opacity=".5"/>
+      </g>
+    </svg>
+    <h1 class="ev-title" dir="ltr">ELVEN</h1>
+    <p class="ev-sub">الون</p>
+    <div class="ev-progress"><div class="ev-bar" id="ev-bar"></div></div>
+    <div class="ev-meta"><span id="ev-label">در حال آماده‌سازی…</span><span id="ev-percent">۰٪</span></div>
+    <div class="ev-conn" id="ev-conn" data-s="unknown"><span class="ev-dot"></span><span id="ev-conn-text">اتصال به سرور: بررسی نشده</span></div>
+
+    <div id="ev-error" role="alert">
+      <h2 id="ev-err-title"></h2>
+      <p id="ev-err-msg"></p>
+      <p class="ev-en" id="ev-err-en"></p>
+      <p class="ev-hint" id="ev-err-hint"></p>
+      <details><summary>Technical details</summary><pre id="ev-err-detail"></pre></details>
+      <button type="button" id="ev-retry">تلاش دوباره</button>
+    </div>
+  </div>
+  <div class="ev-build" id="ev-build"></div>
+</div>
+
+<div id="ev-rotate" role="button" tabindex="0" aria-live="polite" aria-label="تلاش برای تغییر صفحه به حالت افقی">
+  <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <rect x="20" y="6" width="24" height="52" rx="5"/><path d="M29 52h6"/>
+  </svg>
+  <p>در حال آماده‌سازی حالت افقی بازی…<br>اگر صفحه نچرخید، گوشی را افقی کنید یا این صفحه را لمس کنید.<small>برای تغییر خودکار، قفل چرخش گوشی باید خاموش باشد.</small></p>
+</div>
+
+<noscript><div style="position:fixed;inset:0;z-index:400;display:flex;align-items:center;justify-content:center;padding:1rem;text-align:center;background:#07080c;color:#e8dfcc">ELVEN needs JavaScript. / برای اجرای بازی، جاوااسکریپت باید فعال باشد.</div></noscript>
+
+<script>
+/* ELVEN.html — the ONLY file a student needs. It contains no game code: it checks the browser and the connection,
+ * then loads launcher/launcher.js from the host, which downloads and starts the game.
+ * ES5 on purpose, so that even old browsers get a readable message instead of a blank page. */
+(function () {
+  "use strict";
+
+  /* ==== The one place the host address is stored (stamped by tools/build_launcher.py from host.config.json). ==== */
+  var HOST = "https://happym1899.ir/elven/"; /*ELVEN_HOST*/
+  /* ===================================================================================================== */
+
+  var LAUNCHER_PATH = "launcher/launcher.js";
+  var SCRIPT_TIMEOUT_MS = 20000;
+  var PING_TIMEOUT_MS = 8000;
+
+  function $(id) { return document.getElementById(id); }
+  function toFa(s) { return String(s).replace(/(\d)\.(\d)/g, "$1٫$2").replace(/\d/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹".charAt(+d); }); }
+
+  /* ---------- user-facing messages (Persian first, short English for the teacher/admin) ---------- */
+  var E = {
+    BROWSER_OLD: { fa: "مرورگر شما قدیمی است", msg: "این بازی به مرورگر جدیدتری نیاز دارد. Chrome را به‌روزرسانی کنید (Android: نسخه ۸۹ به بالا). در آیفون باید iOS نسخه ۱۶٫۴ یا بالاتر داشته باشید.", en: "This browser lacks module/import-map support. Update Chrome (89+) or iOS (16.4+).", retry: false },
+    NOT_CONFIGURED: { fa: "این فایل هنوز تنظیم نشده است", msg: "آدرس سرور داخل این فایل وارد نشده است. لطفاً از معلم بخواهید فایل درست را دوباره بفرستد.", en: "Host address is still the placeholder. Run tools/build_launcher.py (see docs).", retry: false },
+    OFFLINE: { fa: "اینترنت قطع است", msg: "گوشی شما به اینترنت وصل نیست. Wi-Fi یا داده همراه را روشن کنید. به‌محض وصل‌شدن اینترنت، بازی خودکار دوباره تلاش می‌کند.", en: "No internet connection.", retry: true },
+    HOST_UNREACHABLE: { fa: "اتصال به سرور بازی برقرار نشد", msg: "اینترنت شما وصل است اما سرور ELVEN جواب نمی‌دهد. چند دقیقه بعد دوباره تلاش کنید. اگر مشکل ادامه داشت، به معلم خبر بدهید.", en: "Internet works but the game server does not respond.", hint: "Server down, wrong address in ELVEN.html, expired HTTPS certificate, or the site is filtered/blocked on this network.", retry: true },
+    CORS_BLOCKED: { fa: "سرور برای ورود با این فایل تنظیم نشده است", msg: "سرور در دسترس است ولی اجازهٔ دریافت فایل‌ها از این روش را نمی‌دهد. این مشکل از سمت سرور است؛ به معلم خبر بدهید.", en: "Server reachable but sends no CORS headers.", hint: "Enable mod_headers and keep the CORS block of .htaccess (docs/INSTALL-CPANEL.fa.md).", retry: true },
+    LAUNCHER_MISSING: { fa: "فایل‌های راه‌انداز روی سرور پیدا نشد", msg: "سرور جواب می‌دهد اما فایل راه‌انداز بازی در آن نیست یا مسدود شده است. به معلم خبر بدهید.", en: "launcher/launcher.js was not found or was blocked on the host.", hint: "Check the upload path: <host>/launcher/launcher.js must open in a browser.", retry: true },
+    LAUNCHER_BROKEN: { fa: "راه‌انداز بازی درست بارگذاری نشد", msg: "فایل راه‌انداز ناقص دریافت شد. دوباره تلاش کنید.", en: "launcher.js loaded but did not initialise.", retry: true },
+    TIMEOUT: { fa: "اتصال بسیار کند است", msg: "سرور دیر جواب می‌دهد. اینترنت خود را بررسی کنید و دوباره تلاش کنید.", en: "The server did not answer in time.", retry: true },
+    HTTP_ERROR: { fa: "سرور خطا برگرداند", msg: "سرور به‌درستی جواب نداد. کمی بعد دوباره تلاش کنید.", en: "The server returned an HTTP error.", retry: true },
+    FILE_MISSING: { fa: "یکی از فایل‌های لازم روی سرور نیست", msg: "بخشی از فایل‌های بازی روی سرور پیدا نشد. به معلم خبر بدهید.", en: "A required file is missing on the host (404).", hint: "Re-upload the project and re-run tools/build_launcher.py so manifest.json matches the files.", retry: true },
+    DOWNLOAD_FAILED: { fa: "دریافت فایل‌ها قطع شد", msg: "دریافت فایل‌های بازی کامل نشد. دوباره تلاش کنید.", en: "Downloading game files failed.", retry: true },
+    MANIFEST_INVALID: { fa: "فهرست فایل‌های بازی نامعتبر است", msg: "فایل فهرست روی سرور خراب است. به معلم خبر بدهید.", en: "launcher/manifest.json is invalid.", hint: "Re-run tools/build_launcher.py and upload launcher/manifest.json.", retry: true },
+    SHELL_FAILED: { fa: "صفحهٔ بازی ساخته نشد", msg: "ساختار صفحهٔ بازی روی سرور کامل نیست. به معلم خبر بدهید.", en: "index.html on the host is missing the game's DOM elements.", retry: true },
+    MODULE_FAILED: { fa: "اجرای کد بازی ناموفق بود", msg: "کدهای بازی بارگذاری نشدند. دوباره تلاش کنید؛ اگر ادامه داشت به معلم خبر بدهید.", en: "The game's main module failed to load/run.", retry: true },
+    UNEXPECTED: { fa: "خطای غیرمنتظره", msg: "مشکلی پیش آمد. دوباره تلاش کنید.", en: "Unexpected error.", retry: true }
+  };
+
+  /* ---------- UI shell (also used by launcher.js) ---------- */
+  var currentError = null;
+
+  var shell = window.ElvenShell = {
+    host: HOST,
+    progress: function (pct, text) {
+      if (typeof pct === "number") {
+        pct = Math.max(0, Math.min(100, pct));
+        $("ev-bar").style.transform = "scaleX(" + (pct / 100) + ")";
+        $("ev-percent").textContent = toFa(Math.round(pct)) + "٪";
+      }
+      if (text) $("ev-label").textContent = toFa(text);
+    },
+    setConnection: function (s) {
+      var t = { checking: "در حال بررسی…", ok: "برقرار", bad: "قطع", unknown: "بررسی نشده" }[s] || "";
+      $("ev-conn").setAttribute("data-s", s);
+      $("ev-conn-text").textContent = "اتصال به سرور: " + t;
+    },
+    setBuild: function (v) { $("ev-build").textContent = "ELVEN launcher 1.0 · build " + v; },
+    fail: function (code, info) {
+      var m = E[code] || E.UNEXPECTED;
+      currentError = code;
+      $("ev-err-title").textContent = m.fa;
+      $("ev-err-msg").textContent = m.msg;
+      $("ev-err-en").textContent = m.en + "  [" + code + "]";
+      $("ev-err-hint").textContent = m.hint || "";
+      $("ev-err-hint").style.display = m.hint ? "" : "none";
+      $("ev-err-detail").textContent = (info && info.detail ? info.detail : "") + "\nhost: " + HOST + "\nuserAgent: " + navigator.userAgent;
+      $("ev-retry").style.display = m.retry ? "" : "none";
+      $("ev-splash").className = "ev-failed";
+    },
+    clearError: function () { currentError = null; $("ev-splash").className = ""; },
+    done: function () {
+      var s = $("ev-splash");
+      s.className = "ev-out";
+      setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 450);
+    },
+    /* Which of: offline | unreachable | cors | reachable | http-NNN ?  (cb is called exactly once) */
+    diagnose: function (cb) {
+      if (navigator.onLine === false) { cb("offline"); return; }
+      var url = HOST + "launcher/ping.json?_=" + new Date().getTime();
+      probe({ mode: "cors" }, url).then(function (res) {
+        cb(res.ok ? "reachable" : "http-" + res.status);
+      }, function () {
+        probe({ mode: "no-cors" }, url).then(function () { cb("cors"); }, function () { cb("unreachable"); });
+      });
+    },
+    retry: function () {
+      shell.clearError();
+      shell.progress(0, "در حال آماده‌سازی…");
+      if (window.ElvenLauncher && launcherReady) window.ElvenLauncher.retry();
+      else boot(true);
+    }
+  };
+
+  function probe(opts, url) {
+    var ctrl = typeof AbortController === "function" ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, PING_TIMEOUT_MS);
+    var o = { mode: opts.mode, cache: "no-store", credentials: "omit" };
+    if (ctrl) o.signal = ctrl.signal;
+    return fetch(url, o).then(function (r) { clearTimeout(timer); return r; }, function (e) { clearTimeout(timer); throw e; });
+  }
+
+  /* ---------- browser capability check ---------- */
+  function browserProblem() {
+    var ok = typeof window.fetch === "function" && typeof window.Promise === "function" && typeof window.URL === "function" &&
+      "noModule" in HTMLScriptElement.prototype;
+    if (!ok) return true;
+    if (typeof HTMLScriptElement.supports === "function") return !HTMLScriptElement.supports("importmap");
+    var m = /OS (\d+)[_.](\d+)/.exec(navigator.userAgent); // very old iOS exposes no supports(): decide by version
+    if (/iPhone|iPad|iPod/.test(navigator.userAgent) && m) return +m[1] < 16 || (+m[1] === 16 && +m[2] < 4);
+    return false;
+  }
+
+  /* ---------- loading launcher.js from the host ---------- */
+  var launcherReady = false, attempt = 0;
+
+  function boot(isRetry) {
+    shell.progress(1, "بررسی مرورگر…");
+    if (browserProblem()) { shell.fail("BROWSER_OLD"); return; }
+    if (!/^https?:\/\//.test(HOST) || /YOUR-DOMAIN/i.test(HOST)) { shell.fail("NOT_CONFIGURED"); return; }
+    if (navigator.onLine === false) { shell.setConnection("bad"); shell.fail("OFFLINE"); return; }
+    shell.setConnection("checking");
+    shell.progress(3, "در حال اتصال به سرور…");
+
+    var s = document.createElement("script");
+    var settled = false;
+    function finish() { settled = true; clearTimeout(timer); }
+    var timer = setTimeout(function () {
+      if (settled) return; finish(); s.onload = s.onerror = null;
+      shell.diagnose(function (k) { shell.setConnection("bad"); shell.fail(k === "offline" ? "OFFLINE" : k === "cors" || k === "unreachable" ? "HOST_UNREACHABLE" : "TIMEOUT"); });
+    }, SCRIPT_TIMEOUT_MS);
+    s.async = true;
+    s.onload = function () {
+      if (settled) return; finish();
+      if (!window.ElvenLauncher) { shell.fail("LAUNCHER_BROKEN"); return; }
+      launcherReady = true;
+      window.ElvenLauncher.start({ host: HOST, ui: shell });
+    };
+    s.onerror = function () {
+      if (settled) return; finish();
+      shell.diagnose(function (kind) {
+        var code = kind === "offline" ? "OFFLINE" : kind === "unreachable" ? "HOST_UNREACHABLE" : "LAUNCHER_MISSING";
+        shell.setConnection(kind === "offline" || kind === "unreachable" ? "bad" : "unknown");
+        shell.fail(code, { detail: "launcher.js failed to load (" + kind + ")" });
+      });
+    };
+    attempt++;
+    s.src = HOST + LAUNCHER_PATH + (isRetry ? "?r=" + attempt : "");
+    document.head.appendChild(s);
+  }
+
+  /* ---------- prefer landscape orientation on mobile ---------- */
+  var rotateOverlay = $("ev-rotate");
+
+  function requestLandscape(fromGesture) {
+    var orientation = screen.orientation;
+    if (!orientation || typeof orientation.lock !== "function") return;
+
+    function lock() {
+      try {
+        var result = orientation.lock("landscape");
+        if (result && typeof result.catch === "function") result.catch(function () {});
+      } catch (e) {}
+    }
+
+    /* Browsers may reject orientation lock until a user gesture/fullscreen. */
+    if (fromGesture && document.documentElement.requestFullscreen && !document.fullscreenElement) {
+      try {
+        var full = document.documentElement.requestFullscreen();
+        if (full && typeof full.then === "function") full.then(lock, lock);
+        else lock();
+      } catch (e) { lock(); }
+    } else {
+      lock();
+    }
+  }
+
+  /* Try immediately; if the browser requires a gesture, retry when the rotate screen is tapped. */
+  requestLandscape(false);
+  function activateLandscape() { requestLandscape(true); }
+  rotateOverlay.addEventListener("click", activateLandscape);
+  rotateOverlay.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      activateLandscape();
+    }
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && window.matchMedia && window.matchMedia("(orientation: portrait)").matches) {
+      requestLandscape(false);
+    }
+  });
+
+  /* ---------- page behaviour: no stray scrolling/zoom; auto-retry when the network returns ---------- */
+  function insideScrollable(node) {
+    while (node && node !== document.body) {
+      if (node.id === "ev-error" || (node.classList && node.classList.contains("er-card"))) return true;
+      node = node.parentNode;
+    }
+    return false;
+  }
+  document.addEventListener("touchmove", function (e) { if (!insideScrollable(e.target)) e.preventDefault(); }, { passive: false });
+  ["gesturestart", "gesturechange", "gestureend"].forEach(function (n) { document.addEventListener(n, function (e) { e.preventDefault(); }); });
+  window.addEventListener("online", function () { if (currentError === "OFFLINE" || currentError === "HOST_UNREACHABLE") shell.retry(); });
+  $("ev-retry").addEventListener("click", function () { shell.retry(); });
+
+  boot(false);
+})();
+</script>
+</body>
+</html>

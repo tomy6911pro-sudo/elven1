@@ -1,5 +1,6 @@
 
 import { QuestHud } from '../ui/QuestHud.js';
+import { playVictory } from '../audio/VictorySound.js';
 import { MiniMap } from '../ui/MiniMap.js';
 import { Mahtab } from '../npc/Mahtab.js';
 import { MathQuestionPanel } from '../ui/MathQuestionPanel.js';
@@ -280,6 +281,7 @@ export class MahtabQuest {
     this.minimap?.setCaption('مأموریت کامل شد');
 
     this._showVictoryAndStars(totalStars);
+    playVictory();
 
     this._hideTimer = window.setTimeout(() => {
       if (!this.disposed) {

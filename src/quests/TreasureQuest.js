@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { playVictory } from '../audio/VictorySound.js';
 import { QuestHud } from '../ui/QuestHud.js';
 import { MiniMap } from '../ui/MiniMap.js';
 import { MathQuestionPanel } from '../ui/MathQuestionPanel.js';
@@ -313,7 +314,6 @@ export class TreasureQuest {
     this._refreshKeyHud();
 
     if (announce) {
-      this._playVictory();
       this.hud.showQuest(MESSAGES.start);
     } else {
       this.hud.setObjective(this.saved.openedChests.length >= 3 ? MESSAGES.gate : 'سنگ جادویی پیدا کن و کلید بگیر');
@@ -332,14 +332,7 @@ export class TreasureQuest {
     this.minimap.setMarkers(markers);
   }
 
-  // ---------- صدا و امتیاز ----------
-  _playVictory() {
-    try {
-      const audio = new Audio('assets/audio/victory.mp3');
-      audio.volume = 0.9;
-      audio.play().catch(() => {});
-    } catch (_) { /* صدا اختیاری است */ }
-  }
+  // ---------- امتیاز ----------
 
   _addScore() {
     const total = Number(this._getState(TOTAL_STARS_KEY, 0)) + 1;
@@ -477,7 +470,7 @@ export class TreasureQuest {
     this._refreshMarkers();
     this._refreshKeyHud();
     this._addScore();
-    this._playVictory();
+    playVictory();
 
     this._setLocked(false);
     this.hud.setObjective('کلید را گرفتی! حالا یک صندوق باز کن');
@@ -536,7 +529,7 @@ export class TreasureQuest {
     this._refreshMarkers();
     this._refreshKeyHud();
     this._addScore();
-    this._playVictory();
+    playVictory();
 
     this.interactBtn.hidden = true;
     this._near = null;

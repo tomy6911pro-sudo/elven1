@@ -1,5 +1,5 @@
 {
- "version": "dc952dfd46",
+ "version": "d444855df0",
  "files": [
   {
    "path": "index.html",
@@ -29,6 +29,11 @@
   {
    "path": "src/audio/MusicLevel.js",
    "size": 763,
+   "required": true
+  },
+  {
+   "path": "src/audio/VictorySound.js",
+   "size": 350,
    "required": true
   },
   {
@@ -173,12 +178,12 @@
   },
   {
    "path": "src/quests/MahtabQuest.js",
-   "size": 10593,
+   "size": 10668,
    "required": true
   },
   {
    "path": "src/quests/TreasureQuest.js",
-   "size": 18620,
+   "size": 18418,
    "required": true
   },
   {
@@ -423,7 +428,7 @@
   },
   {
    "path": "assets/audio/victory.mp3",
-   "size": 18434,
+   "size": 101888,
    "required": false
   },
   {

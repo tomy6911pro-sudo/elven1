@@ -33,6 +33,8 @@ export class MiniMap {
 
     this.ctx = this.canvas.getContext('2d');
     this.visible = true;
+    this.markers = [];
+    this.showRoute = true;
     this.root.style.background = 'transparent';
     this.canvas.style.background = 'transparent';
   }
@@ -84,6 +86,14 @@ export class MiniMap {
     ctx.stroke();
   }
 
+  setMarkers(markers) {
+    this.markers = Array.isArray(markers) ? markers : [];
+  }
+
+  setShowRoute(show) {
+    this.showRoute = Boolean(show);
+  }
+
   drawMarker(x, z, radius, fill, stroke) {
     const p = this.worldToMap(x, z);
     const ctx = this.ctx;
@@ -130,15 +140,20 @@ export class MiniMap {
       this.drawPath(path.pts, 'rgba(224, 190, 116, 0.34)', 4);
     });
 
-    const route = [
+    const route = this.showRoute && target ? [
       [player.x, player.z],
       ...this._routeViaKnownRoad(player, target),
       [target.x, target.z]
-    ];
+    ] : [];
 
-    this.drawPath(route, 'rgba(255, 218, 128, 0.92)', 3);
+    if (route.length >= 2) this.drawPath(route, 'rgba(255, 218, 128, 0.92)', 3);
 
-    this.drawMarker(target.x, target.z, 7, '#ffd66f', 'rgba(35, 20, 8, 0.95)');
+    if (this.showRoute && target) {
+      this.drawMarker(target.x, target.z, 7, '#ffd66f', 'rgba(35, 20, 8, 0.95)');
+    }
+    for (const m of this.markers) {
+      this.drawMarker(m.x, m.z, m.radius || 6, m.color || '#ffd66f', m.stroke || 'rgba(35, 20, 8, 0.95)');
+    }
     this.drawMarker(player.x, player.z, 5, '#8fe8ff', 'rgba(6, 12, 18, 0.95)');
   }
 

@@ -26,6 +26,7 @@ import { PerformanceGovernor } from '../graphics/PerformanceGovernor.js';
 import { IntroCinematic } from '../cinematics/IntroCinematic.js';
 import { FirstVillageQuest } from '../quests/FirstVillageQuest.js';
 import { MahtabQuest } from '../quests/MahtabQuest.js';
+import { TreasureQuest } from '../quests/TreasureQuest.js';
 import { backgroundMusic } from '../audio/BackgroundMusic.js';
 
 const SPAWN = {
@@ -58,6 +59,7 @@ export class VillageScene extends BaseScene {
     this.intro = null;
     this.firstQuest = null;
     this.mahtabQuest = null;
+    this.treasureQuest = null;
     this.houseDoors = [];
 
     this._storyCompleteHandler = null;
@@ -347,6 +349,7 @@ export class VillageScene extends BaseScene {
     });
 
     this.mahtabQuest = null;
+    this.treasureQuest = null;
 
     this.controls.releaseAll();
 
@@ -377,6 +380,7 @@ export class VillageScene extends BaseScene {
           if (!this._sceneEntered) return;
           this.firstQuest?.start();
           this._startMahtabQuest();
+          this._startTreasureQuest();
           // اطمینان از استمرار پخش موزیک بعد از اتمام اینترو
           this._playVillageMusic();
         })
@@ -386,6 +390,7 @@ export class VillageScene extends BaseScene {
           if (this._sceneEntered) {
             this.firstQuest?.start();
             this._startMahtabQuest();
+            this._startTreasureQuest();
             this._playVillageMusic();
           }
         });
@@ -462,6 +467,12 @@ export class VillageScene extends BaseScene {
     tryStart();
   }
 
+  _startTreasureQuest() {
+    if (this.treasureQuest) return;
+    this.treasureQuest = new TreasureQuest(this);
+    this.treasureQuest.start();
+  }
+
   exit() {
     this._sceneEntered = false;
 
@@ -483,6 +494,9 @@ export class VillageScene extends BaseScene {
     this.mahtabQuest?.dispose();
     this.mahtabQuest = null;
 
+    this.treasureQuest?.dispose();
+    this.treasureQuest = null;
+
     this.intro?.dispose();
     this.intro = null;
 
@@ -502,10 +516,13 @@ export class VillageScene extends BaseScene {
     } else {
       const stick = this.controls?.poll() || ZERO_STICK;
 
-      this.player.update(dt, stick, this.tpc.yaw);
+      if (!this.treasureQuest?.locked) {
+        this.player.update(dt, stick, this.tpc.yaw);
+      }
 
       this.firstQuest?.update(dt);
       this.mahtabQuest?.update(dt);
+      this.treasureQuest?.update(dt);
     }
 
     this._followSun();
@@ -622,6 +639,9 @@ export class VillageScene extends BaseScene {
 
     this.mahtabQuest?.dispose();
     this.mahtabQuest = null;
+
+    this.treasureQuest?.dispose();
+    this.treasureQuest = null;
 
     this.intro?.dispose();
     this.intro = null;

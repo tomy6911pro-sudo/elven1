@@ -1671,3 +1671,22 @@ body{
     transition:none;
   }
 }
+
+/* TreasureQuest: key counter (top-left, hidden until first key) + interact button */
+.elven-key-hud{
+  position:fixed;z-index:71;top:max(14px,env(safe-area-inset-top));
+  left:max(14px,env(safe-area-inset-left));display:flex;align-items:center;gap:8px;
+  padding:7px 16px;border:2px solid #f59e0b;border-radius:30px;color:#fde68a;
+  direction:rtl;font-family:var(--font-ui);font-size:17px;font-weight:700;pointer-events:none;
+  background:rgba(30,20,4,.88);box-shadow:0 0 18px rgba(245,158,11,.45);
+  animation:elven-star-pop .45s cubic-bezier(.175,.885,.32,1.275);
+}
+.elven-key-hud[hidden]{display:none}
+.elven-interact-btn{
+  position:fixed;z-index:72;left:50%;bottom:max(110px,env(safe-area-inset-bottom));
+  transform:translateX(-50%);padding:13px 42px;border:2px solid #fbbf24;border-radius:34px;
+  background:linear-gradient(135deg,rgba(88,28,135,.94),rgba(30,27,75,.94));color:#fff;
+  font-family:var(--font-ui);font-size:19px;font-weight:700;cursor:pointer;
+  box-shadow:0 0 26px rgba(168,85,247,.55);animation:elven-star-pop .35s ease-out;
+}
+.elven-interact-btn:active{transform:translateX(-50%) scale(.95)}

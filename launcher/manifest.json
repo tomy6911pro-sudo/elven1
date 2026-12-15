@@ -1,5 +1,5 @@
 {
- "version": "33f388ed2b",
+ "version": "5e76a3ec74",
  "files": [
   {
    "path": "index.html",
@@ -177,6 +177,11 @@
    "required": true
   },
   {
+   "path": "src/quests/TreasureQuest.js",
+   "size": 18646,
+   "required": true
+  },
+  {
    "path": "src/scenes/BaseScene.js",
    "size": 1703,
    "required": true
@@ -188,7 +193,7 @@
   },
   {
    "path": "src/scenes/VillageScene.js",
-   "size": 16228,
+   "size": 16800,
    "required": true
   },
   {
@@ -223,7 +228,7 @@
   },
   {
    "path": "src/ui/MiniMap.js",
-   "size": 5324,
+   "size": 5773,
    "required": true
   },
   {
@@ -348,7 +353,7 @@
   },
   {
    "path": "css/main.css",
-   "size": 30567,
+   "size": 31686,
    "required": true
   },
   {
@@ -414,6 +419,11 @@
   {
    "path": "assets/audio/samen_food_request.mp3",
    "size": 305746,
+   "required": false
+  },
+  {
+   "path": "assets/audio/victory.mp3",
+   "size": 18434,
    "required": false
   },
   {

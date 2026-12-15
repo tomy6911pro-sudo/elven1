@@ -1,5 +1,5 @@
 {
- "version": "0e3706faa3",
+ "version": "33f388ed2b",
  "files": [
   {
    "path": "index.html",
@@ -18,7 +18,7 @@
   },
   {
    "path": "src/audio/BackgroundMusic.js",
-   "size": 4244,
+   "size": 4444,
    "required": true
   },
   {
@@ -188,7 +188,7 @@
   },
   {
    "path": "src/scenes/VillageScene.js",
-   "size": 15820,
+   "size": 16228,
    "required": true
   },
   {

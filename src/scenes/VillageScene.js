@@ -298,6 +298,18 @@ export class VillageScene extends BaseScene {
       steps[index][1]();
     }
 
+    // Preload the music and every dialogue line while the loading screen is
+    // still up, so nothing stalls or plays half-buffered in-game.
+    backgroundMusic.preload();
+
+    for (const path of Object.values(CONFIG.firstVillageQuest.audio)) {
+      new Audio(path).preload = 'auto';
+    }
+
+    for (const path of Object.values(CONFIG.mahtabQuest.audio)) {
+      new Audio(path).preload = 'auto';
+    }
+
     report(1, 'دهکده آماده است');
   }
 

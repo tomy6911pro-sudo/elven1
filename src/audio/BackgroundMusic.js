@@ -32,6 +32,14 @@ class BackgroundMusic {
   }
 
   /**
+   * Starts downloading the music now (during the loading screen), so it is
+   * already buffered when play() is called after the story page.
+   */
+  preload() {
+    this._ensure().load();
+  }
+
+  /**
    * Starts the music once. A browser that blocks autoplay gets one retry on the next touch.
    */
   play() {

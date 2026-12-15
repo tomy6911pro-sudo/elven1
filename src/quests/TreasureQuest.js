@@ -5,29 +5,29 @@ import { MiniMap } from '../ui/MiniMap.js';
 import { MathQuestionPanel } from '../ui/MathQuestionPanel.js';
 import { groundHeight } from '../world/village/VillageMap.js';
 
-/*
- * مأموریت سه سنگ جادویی و سه صندوق — قابل توسعه
- *
- * متن سؤال‌های هر سنگ اینجاست و فعلاً عمداً خالی است؛ بعداً فقط همین‌جا پر می‌شوند:
- *   { question: 'متن سؤال', options: [گزینه‌ها], answer: گزینه‌ی درست }
- * تا وقتی سؤالی خالی باشد، پنل یک دکمه‌ی «ادامه بده» نشان می‌دهد تا مسیر بازی تست‌پذیر بماند.
- */
+// پاسخ‌ها با شمارهٔ صفرمبنای گزینه‌ها تعریف می‌شوند.
+const quiz = (question, options, ...correct) => ({ question, options, answer: correct.map(i => options[i]) });
 const STONE_QUESTIONS = [
   [
-    { question: '', options: [], answer: null },
-    { question: '', options: [], answer: null },
-    { question: '', options: [], answer: null }
+    quiz('کدام گزینه یک کسر مساوی با ۳/۵ است؟', ['۶/۱۵', '۹/۱۵', '۴/۱۰', '۵/۱۲'], 1),
+    quiz('در تساوی زیر جای خالی چه عددی قرار می‌گیرد؟\n۴/۷ = ۲۰/؟', ['۲۱', '۲۴', '۳۵', '۲۸'], 2),
+    quiz('حاصل جمع کسرهای زیر کدام است؟\n۳/۸ + ۲/۸ = ؟', ['۵/۱۶', '۱/۸', '۵/۸', '۶/۸'], 2)
   ],
   [
-    { question: '', options: [], answer: null },
-    { question: '', options: [], answer: null },
-    { question: '', options: [], answer: null }
+    quiz('حاصل تفریق زیر کدام است؟\n۷/۹ − ۴/۹ = ؟', ['۳/۹', '۳/۱۸', '۱۱/۹', '۴/۹'], 0),
+    quiz('حاصل جمع زیر کدام است؟\n۱/۳ + ۱/۴ = ؟', ['۲/۷', '۷/۱۲', '۲/۱۲', '۵/۱۲'], 1),
+    quiz('حاصل تفریق زیر کدام است؟\n۵/۶ − ۱/۳ = ؟', ['۴/۳', '۴/۶', '۱/۲', '۲/۳'], 2)
   ],
   [
-    { question: '', options: [], answer: null },
-    { question: '', options: [], answer: null },
-    { question: '', options: [], answer: null }
+    quiz('حاصل ضرب عدد در کسر کدام است؟\n۴ × ۲/۵ = ؟', ['۶/۵', '۸/۵', '۸/۲۰', '۲/۵'], 1),
+    quiz('حاصل ضرب کسر در عدد کدام است؟\n۳/۷ × ۲ = ؟', ['۳/۱۴', '۵/۷', '۶/۷', '۶/۱۴'], 2),
+    quiz('حاصل ضرب دو کسر زیر کدام است؟\n۲/۳ × ۳/۵ = ؟', ['۶/۸', '۵/۳', '۲/۵', '۶/۱۵'], 2, 3)
   ]
+];
+const CHEST_QUESTIONS = [
+  quiz('حاصل تقسیم زیر کدام است؟\n۷ ÷ ۲ = ؟', ['۲', '۳', '۳ و ۱/۲', '۴'], 2),
+  quiz('حاصل تقسیم کسر بر عدد کدام است؟\n۳/۴ ÷ ۳ = ؟', ['۳/۴', '۳/۱۲', '۹/۴', '۱/۴'], 1, 3),
+  quiz('حاصل ضرب دو کسر زیر کدام است؟\n۳/۴ × ۲/۵ = ؟', ['۵/۹', '۶/۲۰', '۵/۲۰', '۶/۹'], 1)
 ];
 
 const STONE_POSITIONS = [
@@ -491,41 +491,34 @@ export class TreasureQuest {
     });
   }
 
-  _askQuestion(q) {
+  _askQuestion(q, label = 'معمای سنگ جادویی') {
     return new Promise((resolve) => {
-      const empty = !q || !q.options || q.options.length === 0;
       this._panel = new MathQuestionPanel({
-        question: empty ? '' : q.question,
-        options: empty ? [] : q.options,
-        answer: empty ? null : q.answer,
+        ...q,
+        label,
+        textbook: true,
         onAnswer: (correct) => {
           this._panel?.dispose();
           this._panel = null;
           resolve(correct);
         }
       });
-      const label = this._panel.root.querySelector('.elven-math-label');
-      if (label) label.textContent = 'معمای سنگ جادویی';
-      if (empty) {
-        // سؤال هنوز نوشته نشده: دکمهٔ ادامه تا مسیر بازی قابل تست بماند.
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'elven-math-option';
-        btn.textContent = 'ادامه بده ▸';
-        btn.addEventListener('click', () => this._panel?._choose(null, btn));
-        this._panel.optionsEl.append(btn);
-        this._panel.buttons.push(btn);
-      }
       this._panel.show();
     });
   }
 
   // ---------- صندوق ----------
-  _openChest(chest) {
+  async _openChest(chest) {
     if (this.keys <= 0) {
       this.hud.showQuest(MESSAGES.chestLocked);
       return;
     }
+    this._setLocked(true);
+    this.interactBtn.hidden = true;
+    const correct = await this._askQuestion(CHEST_QUESTIONS[chest.index], 'معمای صندوقچه');
+    if (this.disposed) return;
+    this._setLocked(false);
+    if (!correct) return;
     this.keys -= 1;
     this.openedCount += 1;
     chest.opened = true;

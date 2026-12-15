@@ -8,12 +8,32 @@ export function toFa(value) {
   return String(value).replace(/\d/g, (d) => FA_DIGITS[Number(d)]);
 }
 
+function renderFractions(el, value) {
+  const parts = toFa(value).split(/([۰-۹]+\/[۰-۹؟]+)/g);
+  parts.forEach((part, i) => {
+    if (i % 2 === 0) { el.append(part); return; }
+    const fraction = document.createElement('span');
+    fraction.dir = 'ltr';
+    fraction.style.cssText = 'display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin-inline:.12em';
+    const [numerator, denominator] = part.split('/');
+    const top = document.createElement('span');
+    top.textContent = numerator;
+    top.style.cssText = 'border-bottom:1.5px solid currentColor;padding-inline:.2em';
+    const bottom = document.createElement('span');
+    bottom.textContent = denominator;
+    fraction.append(top, bottom);
+    el.append(fraction);
+  });
+}
+
 export class MathQuestionPanel {
   constructor({
     parent = document.body,
     question = '۷ × ۶ = ؟',
     options = [42, 36, 48],
     answer = 42,
+    label: title = 'معمای خانم مهتاب',
+    textbook = false,
     onAnswer = null
   } = {}) {
     this.parent = parent;
@@ -34,11 +54,21 @@ export class MathQuestionPanel {
 
     const label = document.createElement('div');
     label.className = 'elven-math-label';
-    label.textContent = 'معمای خانم مهتاب';
+    label.textContent = title;
 
     this.questionEl = document.createElement('div');
     this.questionEl.className = 'elven-math-question';
-    this.questionEl.textContent = question;
+    if (textbook) {
+      question.split('\n').forEach((line, i) => {
+        const row = document.createElement('div');
+        row.dir = i ? 'ltr' : 'rtl';
+        if (i) row.style.marginTop = '.45em';
+        renderFractions(row, line);
+        this.questionEl.append(row);
+      });
+    } else {
+      this.questionEl.textContent = question;
+    }
 
     this.feedback = document.createElement('div');
     this.feedback.className = 'elven-math-feedback';
@@ -47,11 +77,17 @@ export class MathQuestionPanel {
     this.optionsEl = document.createElement('div');
     this.optionsEl.className = 'elven-math-options';
 
-    this.buttons = options.map((value) => {
+    if (textbook) this.optionsEl.dir = 'rtl';
+    this.buttons = options.map((value, i) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'elven-math-option';
-      button.textContent = toFa(value);
+      if (textbook) {
+        button.append(`${['الف', 'ب', 'ج', 'د'][i]}) `);
+        renderFractions(button, value);
+      } else {
+        button.textContent = toFa(value);
+      }
       button.addEventListener('click', () => this._choose(value, button));
       this.optionsEl.append(button);
       return button;
@@ -85,7 +121,7 @@ export class MathQuestionPanel {
   _choose(value, button) {
     if (this.resolved) return;
 
-    if (value === this.answer) {
+    if (Array.isArray(this.answer) ? this.answer.includes(value) : value === this.answer) {
       this.resolved = true;
       button.classList.add('is-correct');
       this.feedback.textContent = 'آفرین! درست بود.';

@@ -1,5 +1,5 @@
 {
- "version": "bf81a8af5f",
+ "version": "3358f833ff",
  "files": [
   {
    "path": "index.html",
@@ -183,7 +183,7 @@
   },
   {
    "path": "src/quests/TreasureQuest.js",
-   "size": 19937,
+   "size": 20272,
    "required": true
   },
   {
@@ -228,7 +228,7 @@
   },
   {
    "path": "src/ui/MathQuestionPanel.js",
-   "size": 3465,
+   "size": 4868,
    "required": true
   },
   {

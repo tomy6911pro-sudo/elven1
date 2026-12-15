@@ -1,5 +1,5 @@
 {
- "version": "9a6905fcd0",
+ "version": "bf81a8af5f",
  "files": [
   {
    "path": "index.html",
@@ -198,7 +198,7 @@
   },
   {
    "path": "src/scenes/VillageScene.js",
-   "size": 16800,
+   "size": 17266,
    "required": true
   },
   {

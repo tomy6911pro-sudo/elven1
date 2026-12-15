@@ -365,6 +365,7 @@ export class VillageScene extends BaseScene {
     // موزیک دهکده عمداً همین‌جا پخش نمی‌شود: صفحهٔ روایت (MainMenu) خودش همین آهنگ را پخش می‌کند و
     // موقع پایان روایت آن را محو می‌کند. پخش دوباره اینجا باعث پخش هم‌زمان دو نسخه می‌شد.
 
+    const testTreasure = new URLSearchParams(window.location.search).get('testQuest') === '2';
     this._storyCompleteHandler = () => {
       if (
         this._storyCompleteReceived ||
@@ -374,6 +375,19 @@ export class VillageScene extends BaseScene {
       }
 
       this._storyCompleteReceived = true;
+
+      if (testTreasure) {
+        const root = this.controls?.root;
+        if (root) {
+          root.hidden = false;
+          root.style.pointerEvents = '';
+          root.removeAttribute('aria-hidden');
+        }
+        this.engine.state.set('quests.mahtab.star', true);
+        this._startTreasureQuest();
+        this._playVillageMusic();
+        return;
+      }
 
       this.intro.start()
         .then(() => {

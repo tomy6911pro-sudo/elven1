@@ -109,6 +109,19 @@ export class TreasureQuest {
     this._timers = [];
 
     this._buildObjects();
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('testQuest') === '2' && params.get('gateTest') === '1') {
+      this.keys = 1;
+      for (const stone of this.stones) {
+        stone.solved = true;
+        stone.root.visible = false;
+      }
+      for (const chest of this.chests.slice(0, 2)) {
+        chest.opened = true;
+        chest.root.visible = false;
+        this.openedCount += 1;
+      }
+    }
     this._buildUi();
     this._refreshKeyHud();
   }
@@ -365,7 +378,7 @@ export class TreasureQuest {
     if (announce) {
       this.hud.showQuest(MESSAGES.start);
     } else {
-      this.hud.setObjective(this.openedCount >= 3 ? MESSAGES.gate : 'سنگ جادویی پیدا کن و کلید بگیر');
+      this.hud.setObjective(this.openedCount >= 3 ? MESSAGES.gateReady : this.keys > 0 ? 'صندوق باقی‌مانده را روی نقشه پیدا کن' : 'سنگ جادویی پیدا کن و کلید بگیر');
     }
   }
 

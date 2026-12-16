@@ -3,6 +3,7 @@ import { playVictory } from '../audio/VictorySound.js';
 import { QuestHud } from '../ui/QuestHud.js';
 import { MiniMap } from '../ui/MiniMap.js';
 import { MathQuestionPanel } from '../ui/MathQuestionPanel.js';
+import { showDiamondReward } from '../ui/DiamondReward.js';
 import { starBar } from '../ui/StarWallet.js';
 import { startRiddleMusic } from '../audio/RiddleSound.js';
 import { groundHeight } from '../world/village/VillageMap.js';
@@ -525,8 +526,10 @@ export class TreasureQuest {
     this.interactBtn.hidden = true;
     const correct = await this._askQuestion({ ...CHEST_QUESTIONS[chest.index], hint: CHEST_HINTS[chest.index] }, 'معمای صندوقچه');
     if (this.disposed) return;
-    this._setLocked(false);
-    if (!correct) return;
+    if (!correct) {
+      this._setLocked(false);
+      return;
+    }
     this.keys -= 1;
     this.openedCount += 1;
     chest.opened = true;
@@ -536,6 +539,12 @@ export class TreasureQuest {
 
     this._refreshMarkers();
     this._refreshKeyHud();
+    this._removeDiamondReward = showDiamondReward();
+    this._later(() => {
+      this._removeDiamondReward?.();
+      this._removeDiamondReward = null;
+      this._setLocked(false);
+    }, 2600);
     playVictory();
 
     this.interactBtn.hidden = true;
@@ -549,6 +558,7 @@ export class TreasureQuest {
     if (this.disposed) return;
     this.disposed = true;
     for (const t of this._timers) window.clearTimeout(t);
+    this._removeDiamondReward?.();
     this._endStoneMusic?.();
     this._panel?.dispose();
     this._panel = null;

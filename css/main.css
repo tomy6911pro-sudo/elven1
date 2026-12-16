@@ -1428,6 +1428,21 @@ body{
   transform:scale(1);
 }
 
+.elven-diamond-reward{
+  position:fixed;inset:0;z-index:10010;display:grid;place-content:center;justify-items:center;
+  gap:clamp(8px,3vh,25px);text-align:center;pointer-events:none;
+  background:radial-gradient(ellipse at center,rgba(9,34,53,.78),rgba(0,0,0,.96) 78%);
+  color:#e7fcff;font:700 clamp(1.25rem,5vw,2.2rem) var(--font-ui),Tahoma,sans-serif;
+  text-shadow:0 0 18px #22d3ee;animation:elven-diamond-scene 2.6s both;
+}
+.elven-diamond-reward svg{
+  width:min(48vw,44vh,285px);height:auto;filter:drop-shadow(0 0 24px #22d3ee) drop-shadow(0 0 8px #fff);
+  animation:elven-diamond-rise .65s cubic-bezier(.2,.75,.25,1.15) both;
+}
+@keyframes elven-diamond-scene{0%,100%{opacity:0} 16%,85%{opacity:1}}
+@keyframes elven-diamond-rise{from{opacity:0;transform:translateY(22px) scale(.65)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.elven-diamond-reward svg{animation:none}}
+
 .elven-wallet-items,.elven-wallet-items span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .elven-wallet-items{border-inline-start:1px solid #f59e0b66;padding-inline-start:8px;gap:9px}
 .elven-wallet-items svg{width:1.15em;height:1.15em}

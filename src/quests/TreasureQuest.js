@@ -80,6 +80,7 @@ const STONE_COLORS = [0x38e1ff, 0xc084fc, 0x4ade80];
 const STONE_CSS = ['#38e1ff', '#c084fc', '#4ade80'];
 
 const INTERACT_RADIUS = 4.2;
+const PORTAL_RADIUS = 8;
 const MESSAGE_RADIUS = 6.5;
 
 function addMesh(parent, geometry, material, x, y, z) {
@@ -493,7 +494,11 @@ export class TreasureQuest {
     if (!near && this._msgKey !== 'gate') this._msgKey = null;
 
     if (this.gate?.opened && !this.observatoryComplete &&
-        Math.hypot(player.x - this.gate.x, player.z - this.gate.z) <= INTERACT_RADIUS) near = { type: 'portal' };
+        Math.hypot(player.x - this.gate.x, player.z - this.gate.z) <= PORTAL_RADIUS) near = { type: 'portal' };
+    this._showInteraction(near);
+  }
+
+  _showInteraction(near) {
     this._near = near;
     this.interactBtn.textContent = near?.type === 'portal' ? 'ورود به گرداب' : near?.type === 'gate' ? 'باز کردن دروازه' : 'تعامل';
     this.interactBtn.hidden = !near;
@@ -669,6 +674,7 @@ export class TreasureQuest {
       this.hud.setObjective('دروازه باز شد! وارد گرداب شو.');
       await this._wait(900);
     });
+    if (!this.disposed && !this.locked && this.gate.opened) this._showInteraction({ type: 'portal' });
   }
 
   _showReward(kind, after = null) {

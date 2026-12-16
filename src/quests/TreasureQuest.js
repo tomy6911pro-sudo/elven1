@@ -80,7 +80,6 @@ const STONE_COLORS = [0x38e1ff, 0xc084fc, 0x4ade80];
 const STONE_CSS = ['#38e1ff', '#c084fc', '#4ade80'];
 
 const INTERACT_RADIUS = 4.2;
-const PORTAL_RADIUS = 8;
 const MESSAGE_RADIUS = 6.5;
 
 function addMesh(parent, geometry, material, x, y, z) {
@@ -493,14 +492,8 @@ export class TreasureQuest {
     }
     if (!near && this._msgKey !== 'gate') this._msgKey = null;
 
-    if (this.gate?.opened && !this.observatoryComplete &&
-        Math.hypot(player.x - this.gate.x, player.z - this.gate.z) <= PORTAL_RADIUS) near = { type: 'portal' };
-    this._showInteraction(near);
-  }
-
-  _showInteraction(near) {
     this._near = near;
-    this.interactBtn.textContent = near?.type === 'portal' ? 'ورود به گرداب' : near?.type === 'gate' ? 'باز کردن دروازه' : 'تعامل';
+    this.interactBtn.textContent = near?.type === 'gate' ? 'باز کردن دروازه' : 'تعامل';
     this.interactBtn.hidden = !near;
   }
 
@@ -512,17 +505,19 @@ export class TreasureQuest {
       this._openChest(this._near.item);
     } else if (this._near.type === 'gate' && this.openedCount >= 3 && !this.gate.opened) {
       this._openGate();
-    } else if (this._near.type === 'portal') {
-      this._setLocked(true);
-      this.interactBtn.hidden = true;
-      this._observatory = showSilentObservatory((part, parent) =>
-        this._askQuestion({ ...SKY_QUESTIONS[part], parent, hint: ['یک‌سوم را به ششم تبدیل کن.', 'سه‌چهارم را به هشتم تبدیل کن.', 'صورت‌ها و مخرج‌ها را جداگانه ضرب کن.'][part] }, 'معمای نقشهٔ ستاره‌ای'), () => {
-        this._observatory = null;
-        this.observatoryComplete = true;
-        this._setLocked(false);
-        this.hud.setObjective('نقشهٔ ستاره‌ای کامل شد!');
-      });
     }
+  }
+
+  _enterObservatory() {
+    if (this.disposed || this._observatory) return;
+    this._setLocked(true);
+    this.interactBtn.hidden = true;
+    this._observatory = showSilentObservatory((part, parent) =>
+      this._askQuestion({ ...SKY_QUESTIONS[part], parent, hint: ['یک‌سوم را به ششم تبدیل کن.', 'سه‌چهارم را به هشتم تبدیل کن.', 'صورت‌ها و مخرج‌ها را جداگانه ضرب کن.'][part] }, 'معمای نقشهٔ ستاره‌ای'), () => {
+      this._observatory = null;
+      this._setLocked(false);
+      this.hud.setObjective('نقشهٔ ستاره‌ای کامل شد!');
+    });
   }
 
   // ---------- چالش سنگ ----------
@@ -635,7 +630,7 @@ export class TreasureQuest {
     } finally {
       if (!this.disposed) {
         rig.setController(controller);
-        this._setLocked(false);
+        if (!this._observatory) this._setLocked(false);
       }
     }
   }
@@ -671,10 +666,9 @@ export class TreasureQuest {
       if (this.disposed) return;
       door.visible = false;
       this.gate.opened = true;
-      this.hud.setObjective('دروازه باز شد! وارد گرداب شو.');
-      await this._wait(900);
+      this._enterObservatory();
+      await this._wait(750); // Fade to black before the camera returns to the player.
     });
-    if (!this.disposed && !this.locked && this.gate.opened) this._showInteraction({ type: 'portal' });
   }
 
   _showReward(kind, after = null) {

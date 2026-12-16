@@ -365,7 +365,8 @@ export class VillageScene extends BaseScene {
     // موزیک دهکده عمداً همین‌جا پخش نمی‌شود: صفحهٔ روایت (MainMenu) خودش همین آهنگ را پخش می‌کند و
     // موقع پایان روایت آن را محو می‌کند. پخش دوباره اینجا باعث پخش هم‌زمان دو نسخه می‌شد.
 
-    const testTreasure = new URLSearchParams(window.location.search).get('testQuest') === '2';
+    const testTreasure = window.location.pathname.endsWith('/gate-test.html') ||
+      new URLSearchParams(window.location.search).get('testQuest') === '2';
     this._storyCompleteHandler = () => {
       if (
         this._storyCompleteReceived ||
@@ -416,7 +417,7 @@ export class VillageScene extends BaseScene {
       { once: true }
     );
 
-    const skipStory =
+    const skipStory = window.location.pathname.endsWith('/gate-test.html') ||
       new URLSearchParams(window.location.search)
         .get('skipStory') === '1';
 

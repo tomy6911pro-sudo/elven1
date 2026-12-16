@@ -31,6 +31,7 @@ jobs:
           set -e
           mkdir -p _site
           cp -R index.html css src vendor launcher assets _site/
+          cp index.html _site/gate-test.html
           cp ELVEN.html _site/
           [ -f .htaccess ] && cp .htaccess _site/ || true
           touch _site/.nojekyll

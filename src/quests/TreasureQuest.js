@@ -110,7 +110,8 @@ export class TreasureQuest {
 
     this._buildObjects();
     const params = new URLSearchParams(window.location.search);
-    if (params.get('testQuest') === '2' && params.get('gateTest') === '1') {
+    if (window.location.pathname.endsWith('/gate-test.html') ||
+        (params.get('testQuest') === '2' && params.get('gateTest') === '1')) {
       this.keys = 1;
       for (const stone of this.stones) {
         stone.solved = true;

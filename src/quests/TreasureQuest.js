@@ -3,6 +3,7 @@ import { playVictory } from '../audio/VictorySound.js';
 import { QuestHud } from '../ui/QuestHud.js';
 import { MiniMap } from '../ui/MiniMap.js';
 import { MathQuestionPanel } from '../ui/MathQuestionPanel.js';
+import { showSilentObservatory } from '../ui/SilentObservatory.js';
 import { showReward } from '../ui/DiamondReward.js';
 import { starBar } from '../ui/StarWallet.js';
 import { startRiddleMusic } from '../audio/RiddleSound.js';
@@ -36,6 +37,11 @@ const STONE_QUESTIONS = [
     quiz('حاصل ضرب کسر در عدد کدام است؟\n۳/۷ × ۲ = ؟', ['۳/۱۴', '۵/۷', '۶/۷', '۶/۱۴'], 2),
     quiz('حاصل ضرب دو کسر زیر کدام است؟\n۲/۳ × ۳/۵ = ؟', ['۶/۸', '۵/۳', '۲/۵', '۶/۱۵'], 2, 3)
   ]
+];
+const SKY_QUESTIONS = [
+  quiz('حاصل جمع کدام است؟\n۱/۶ + ۱/۳ = ؟', ['۲/۹', '۱/۲', '۲/۶', '۱/۹'], 1),
+  quiz('حاصل تفریق کدام است؟\n۳/۴ − ۱/۸ = ؟', ['۱/۲', '۳/۸', '۵/۸', '۲/۸'], 2),
+  quiz('حاصل ضرب کدام است؟\n۲/۳ × ۳/۴ = ؟', ['۱/۲', '۵/۷', '۵/۱۲', '۶/۷'], 0)
 ];
 const CHEST_QUESTIONS = [
   quiz('حاصل تقسیم زیر کدام است؟\n۷ ÷ ۲ = ؟', ['۲', '۳', '۳ و ۱/۲', '۴'], 2),
@@ -486,8 +492,10 @@ export class TreasureQuest {
     }
     if (!near && this._msgKey !== 'gate') this._msgKey = null;
 
+    if (this.gate?.opened && !this.observatoryComplete &&
+        Math.hypot(player.x - this.gate.x, player.z - this.gate.z) <= INTERACT_RADIUS) near = { type: 'portal' };
     this._near = near;
-    this.interactBtn.textContent = near?.type === 'gate' ? 'باز کردن دروازه' : 'تعامل';
+    this.interactBtn.textContent = near?.type === 'portal' ? 'ورود به گرداب' : near?.type === 'gate' ? 'باز کردن دروازه' : 'تعامل';
     this.interactBtn.hidden = !near;
   }
 
@@ -499,6 +507,16 @@ export class TreasureQuest {
       this._openChest(this._near.item);
     } else if (this._near.type === 'gate' && this.openedCount >= 3 && !this.gate.opened) {
       this._openGate();
+    } else if (this._near.type === 'portal') {
+      this._setLocked(true);
+      this.interactBtn.hidden = true;
+      this._observatory = showSilentObservatory((part, parent) =>
+        this._askQuestion({ ...SKY_QUESTIONS[part], parent, hint: ['یک‌سوم را به ششم تبدیل کن.', 'سه‌چهارم را به هشتم تبدیل کن.', 'صورت‌ها و مخرج‌ها را جداگانه ضرب کن.'][part] }, 'معمای نقشهٔ ستاره‌ای'), () => {
+        this._observatory = null;
+        this.observatoryComplete = true;
+        this._setLocked(false);
+        this.hud.setObjective('نقشهٔ ستاره‌ای کامل شد!');
+      });
     }
   }
 
@@ -648,7 +666,7 @@ export class TreasureQuest {
       if (this.disposed) return;
       door.visible = false;
       this.gate.opened = true;
-      this.hud.setObjective('دروازه باز شد!');
+      this.hud.setObjective('دروازه باز شد! وارد گرداب شو.');
       await this._wait(900);
     });
   }
@@ -673,6 +691,7 @@ export class TreasureQuest {
     this._removeReward?.();
     this._endStoneMusic?.();
     this._panel?.dispose();
+    this._observatory?.();
     this._panel = null;
     this.minimap?.dispose();
     this.hud?.dispose();

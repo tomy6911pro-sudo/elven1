@@ -1,0 +1,16 @@
+.elven-observatory{position:fixed;inset:0;z-index:10000;background:#02030b;color:#f0efff;font-family:var(--font-ui);animation:observatory-in .65s both}
+.elven-observatory-sky{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 63% 40%,#322158 0%,#101735 36%,#02030b 78%);animation:observatory-in 1.1s .75s both}
+.elven-observatory svg{width:100%;height:100%;position:absolute;inset:0}
+.elven-observatory line{stroke-width:1.8;stroke-linecap:round}
+.elven-observatory .lit,.elven-observatory .anchor{filter:drop-shadow(0 0 5px #69b5ff)}
+.elven-observatory .lit{stroke:#b8ddff}
+.elven-observatory .anchor{fill:#edf7ff}
+.elven-observatory .missing{stroke:#a294bc;stroke-dasharray:2 8;opacity:.38}
+.elven-observatory-copy{z-index:1;align-self:end;text-align:center;padding:12px 20px calc(14px + env(safe-area-inset-bottom));background:#080920e8;border-radius:22px 22px 0 0;max-width:95%}
+.elven-observatory-copy h2,.elven-observatory-copy p{margin:0 0 8px}
+.elven-observatory-copy button{font:inherit;border:1px solid #a9b8ff;border-radius:10px;background:#262455;color:white;padding:8px 18px}
+.elven-observatory.returning .elven-observatory-sky{animation:observatory-out .55s both}
+.elven-observatory.returning{animation:observatory-out .3s .55s both}
+@keyframes observatory-in{from{opacity:0}to{opacity:1}}
+@keyframes observatory-out{from{opacity:1}to{opacity:0}}
+@media(prefers-reduced-motion:reduce){.elven-observatory,.elven-observatory-sky,.elven-observatory.returning,.elven-observatory.returning .elven-observatory-sky{animation:none}}

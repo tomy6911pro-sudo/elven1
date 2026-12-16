@@ -3,10 +3,22 @@ import { playVictory } from '../audio/VictorySound.js';
 import { QuestHud } from '../ui/QuestHud.js';
 import { MiniMap } from '../ui/MiniMap.js';
 import { MathQuestionPanel } from '../ui/MathQuestionPanel.js';
+import { starBar } from '../ui/StarWallet.js';
+import { startRiddleMusic } from '../audio/RiddleSound.js';
 import { groundHeight } from '../world/village/VillageMap.js';
 
 // پاسخ‌ها با شمارهٔ صفرمبنای گزینه‌ها تعریف می‌شوند.
 const quiz = (question, options, ...correct) => ({ question, options, answer: correct.map(i => options[i]) });
+const STONE_HINTS = [
+  ['برای ساختن کسر مساوی، صورت و مخرج را در یک عدد یکسان ضرب کن.', 'ببین صورت چند برابر شده؛ مخرج هم باید همان‌قدر چند برابر شود.', 'وقتی تکه‌ها هم‌اندازه‌اند، فقط تعدادشان را جمع کن.'],
+  ['از تعداد تکه‌های اول، تعداد تکه‌های دوم را کم کن؛ اندازهٔ تکه‌ها تغییر نمی‌کند.', 'مخرجی پیدا کن که هم بر ۳ و هم بر ۴ بخش‌پذیر باشد.', 'یک‌سوم را به کسری با مخرج ۶ تبدیل کن؛ بعد تفریق کن.'],
+  ['چهار دسته از همان کسر داری؛ تعداد تکه‌ها بیشتر می‌شود، نه اندازه‌شان.', 'دو نسخه از همان کسر را جمع کن؛ مخرج عوض نمی‌شود.', 'صورت‌ها را در هم و مخرج‌ها را در هم ضرب کن. شکل ساده‌شده هم همان مقدار است.']
+];
+const CHEST_HINTS = [
+  'هفت چیز را بین دو نفر مساوی تقسیم کن. اگر یکی باقی ماند، آن را هم نصف کن.',
+  'تقسیم بر ۳ یعنی ضرب در یک‌سوم. بعد اگر شد ساده کن.',
+  'برای ضرب کسرها مخرج مشترک لازم نیست؛ صورت‌ها و مخرج‌ها را جداگانه ضرب کن.'
+];
 const STONE_QUESTIONS = [
   [
     quiz('کدام گزینه یک کسر مساوی با ۳/۵ است؟', ['۶/۱۵', '۹/۱۵', '۴/۱۰', '۵/۱۲'], 1),
@@ -45,7 +57,6 @@ const CHEST_POSITIONS = [
 // End of the road from the east bridge bank into the mountains.
 const GATE_POSITION = { x: 68, z: 32 };
 const STAR_KEY = 'quests.mahtab.star';
-const TOTAL_STARS_KEY = 'stars';
 
 const MESSAGES = Object.freeze({
   start: 'حالا وقتشه راز گنج رو کشف کنی! به نقشه نگاه کن و سنگ‌های جادویی و صندوق‌ها رو پیدا کن.',
@@ -54,7 +65,8 @@ const MESSAGES = Object.freeze({
   spell2: 'طلسم دوم شکسته شد!',
   spellDone: 'طلسم سنگ جادویی کاملاً شکسته شد!',
   chestLocked: 'این صندوق قفله! سنگ‌های جادویی رو پیدا کن، معماهاشون رو حل کن و کلید رو به دست بیار.',
-  gate: 'برای ورود به گنج، هر سه صندوق رو پیدا کن و باز کن!'
+  gate: 'دروازه قدیمی خراب شده برای ورود به آن به الماس های داخل صندوقچه نیاز داری',
+  gateReady: 'هر سه الماس را داری؛ حالا دروازه را باز کن.'
 });
 
 const STONE_COLORS = [0x38e1ff, 0xc084fc, 0x4ade80];
@@ -246,27 +258,29 @@ export class TreasureQuest {
       brick.rotation.z = a;
       if (j === 5) brick.scale.set(1.35, 1.16, 1.17);
     }
+    const door = new THREE.Group();
+    gate.add(door);
     const doorMat = new THREE.MeshStandardMaterial({ color: 0x392643, roughness: 0.82 });
     for (let j = -4; j <= 4; j++) {
       const x = j * 0.36;
       const h = 3.45 + Math.sqrt(1.67**2 - x*x);
-      addMesh(gate, new THREE.BoxGeometry(0.35, h, 0.27), doorMat, x, h/2, 0);
+      addMesh(door, new THREE.BoxGeometry(0.35, h, 0.27), doorMat, x, h/2, 0);
     }
-    for (const y of [0.7, 2.9]) addMesh(gate, new THREE.BoxGeometry(3.46, 0.13, 0.37), bronze, 0, y, 0);
+    for (const y of [0.7, 2.9]) addMesh(door, new THREE.BoxGeometry(3.46, 0.13, 0.37), bronze, 0, y, 0);
 
     const ring = new THREE.Mesh(
       new THREE.TorusGeometry(1.7, 0.16, 12, 48),
       new THREE.MeshStandardMaterial({ color: 0xa855f7, emissive: 0xa855f7, emissiveIntensity: 1.1 })
     );
     ring.position.set(0, 2.9, 0.32);
-    gate.add(ring);
+    door.add(ring);
 
     const veil = new THREE.Mesh(
       new THREE.CircleGeometry(1.6, 40),
       new THREE.MeshBasicMaterial({ color: 0x7e22ce, transparent: true, opacity: 0.35, side: THREE.DoubleSide })
     );
     veil.position.set(0, 2.9, 0.30);
-    gate.add(veil);
+    door.add(veil);
 
     const crystal = new THREE.Mesh(
       new THREE.OctahedronGeometry(0.5, 0),
@@ -276,7 +290,7 @@ export class TreasureQuest {
     gate.add(crystal);
 
     group.add(gate);
-    this.gate = { ...GATE_POSITION, root: gate, ring, crystal };
+    this.gate = { ...GATE_POSITION, root: gate, ring, crystal, door, opened: false };
 
   }
 
@@ -285,11 +299,9 @@ export class TreasureQuest {
     this.hud = new QuestHud();
 
     this.keyHud = document.createElement('div');
-    this.keyHud.className = 'elven-key-hud';
-    this.keyHud.innerHTML = `${KEY_SVG}<span class="elven-key-count"></span>`;
-    this.keyHud.hidden = true;
-    document.body.appendChild(this.keyHud);
-    this._keyCountEl = this.keyHud.querySelector('.elven-key-count');
+    this.keyHud.className = 'elven-wallet-items';
+    this.keyHud.innerHTML = `<span aria-label="کلید">${KEY_SVG}<b></b></span><span aria-label="الماس">💎 <b></b></span>`;
+    [this._keyCountEl, this._diamondCountEl] = this.keyHud.querySelectorAll('b');
 
     this.interactBtn = document.createElement('button');
     this.interactBtn.type = 'button';
@@ -301,9 +313,10 @@ export class TreasureQuest {
   }
 
   _refreshKeyHud() {
-    const n = this.keys;
-    this.keyHud.hidden = !(this.active && n > 0);
-    this._keyCountEl.textContent = n.toString().replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
+    if (!this.active) return;
+    starBar(this.state).append(this.keyHud);
+    this._keyCountEl.textContent = this.keys.toLocaleString('fa-IR');
+    this._diamondCountEl.textContent = this.openedCount.toLocaleString('fa-IR');
   }
 
   _activate(announce) {
@@ -340,26 +353,6 @@ export class TreasureQuest {
       if (!c.opened) markers.push({ x: c.x, z: c.z, color: '#f59e0b', radius: 6, stroke: '#fff7ed' });
     }
     this.minimap.setMarkers(markers);
-  }
-
-  // ---------- امتیاز ----------
-
-  _addScore() {
-    const total = Number(this._getState(TOTAL_STARS_KEY, 0)) + 1;
-    this._setState(TOTAL_STARS_KEY, total);
-
-    let starBar = document.getElementById('elven-star-bar');
-    if (!starBar) {
-      starBar = document.createElement('div');
-      starBar.id = 'elven-star-bar';
-      starBar.className = 'elven-star-bar';
-      document.body.appendChild(starBar);
-    }
-    const fa = total.toString().replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
-    starBar.innerHTML = `<span class="elven-star-icon">⭐</span><span>${fa} ستاره</span>`;
-    starBar.classList.remove('is-popping');
-    void starBar.offsetWidth;
-    starBar.classList.add('is-popping');
   }
 
   // ---------- قفل حرکت ----------
@@ -431,16 +424,20 @@ export class TreasureQuest {
       }
       if (d <= INTERACT_RADIUS) near = { type: 'chest', item: c };
     }
-    if (this.gate) {
+    if (this.gate && !this.gate.opened) {
       const d = Math.hypot(player.x - this.gate.x, player.z - this.gate.z);
       if (d <= MESSAGE_RADIUS && this._msgKey !== 'gate') {
         this._msgKey = 'gate';
-        this.hud.showQuest(MESSAGES.gate);
+        this.hud.showQuest(this.openedCount >= 3 ? MESSAGES.gateReady : MESSAGES.gate);
+      } else if (d > MESSAGE_RADIUS && this._msgKey === 'gate') {
+        this._msgKey = null;
       }
+      if (d <= INTERACT_RADIUS && this.openedCount >= 3) near = { type: 'gate' };
     }
-    if (!near) this._msgKey = null;
+    if (!near && this._msgKey !== 'gate') this._msgKey = null;
 
     this._near = near;
+    this.interactBtn.textContent = near?.type === 'gate' ? 'باز کردن دروازه' : 'تعامل';
     this.interactBtn.hidden = !near;
   }
 
@@ -450,6 +447,13 @@ export class TreasureQuest {
       this._startStoneChallenge(this._near.item);
     } else if (this._near.type === 'chest') {
       this._openChest(this._near.item);
+    } else if (this._near.type === 'gate' && this.openedCount >= 3 && !this.gate.opened) {
+      this.gate.opened = true;
+      this.gate.door.visible = false;
+      this.interactBtn.hidden = true;
+      this._near = null;
+      this.hud.setObjective('دروازه باز شد!');
+      playVictory();
     }
   }
 
@@ -461,8 +465,10 @@ export class TreasureQuest {
     const questions = STONE_QUESTIONS[stone.index] || [];
     const afterMessages = [MESSAGES.spell1, MESSAGES.spell2, MESSAGES.spellDone];
 
+    this._endStoneMusic = startRiddleMusic();
     for (let i = 0; i < questions.length; i += 1) {
-      const ok = await this._askQuestion(questions[i]);
+      if (this.disposed) return;
+      const ok = await this._askQuestion({ ...questions[i], hint: STONE_HINTS[stone.index][i], continuousMusic: true });
       if (this.disposed) return;
       if (!ok) break;
       this.hud.showQuest(afterMessages[i] || '', { banner: true });
@@ -471,13 +477,14 @@ export class TreasureQuest {
 
     if (this.disposed) return;
 
+    this._endStoneMusic?.();
+    this._endStoneMusic = null;
     stone.solved = true;
     this.keys += 1;
 
     stone.root.visible = false;
     this._refreshMarkers();
     this._refreshKeyHud();
-    this._addScore();
     playVictory();
 
     this._setLocked(false);
@@ -495,6 +502,7 @@ export class TreasureQuest {
     return new Promise((resolve) => {
       this._panel = new MathQuestionPanel({
         ...q,
+        state: this.state,
         label,
         textbook: true,
         onAnswer: (correct) => {
@@ -515,7 +523,7 @@ export class TreasureQuest {
     }
     this._setLocked(true);
     this.interactBtn.hidden = true;
-    const correct = await this._askQuestion(CHEST_QUESTIONS[chest.index], 'معمای صندوقچه');
+    const correct = await this._askQuestion({ ...CHEST_QUESTIONS[chest.index], hint: CHEST_HINTS[chest.index] }, 'معمای صندوقچه');
     if (this.disposed) return;
     this._setLocked(false);
     if (!correct) return;
@@ -528,13 +536,12 @@ export class TreasureQuest {
 
     this._refreshMarkers();
     this._refreshKeyHud();
-    this._addScore();
     playVictory();
 
     this.interactBtn.hidden = true;
     this._near = null;
     this.hud.setObjective(
-      this.openedCount >= 3 ? MESSAGES.gate : 'صندوق باز شد! صندوق بعدی کجاست؟'
+      this.openedCount >= 3 ? MESSAGES.gateReady : 'یک الماس گرفتی! صندوق بعدی کجاست؟'
     );
   }
 
@@ -542,6 +549,7 @@ export class TreasureQuest {
     if (this.disposed) return;
     this.disposed = true;
     for (const t of this._timers) window.clearTimeout(t);
+    this._endStoneMusic?.();
     this._panel?.dispose();
     this._panel = null;
     this.minimap?.dispose();

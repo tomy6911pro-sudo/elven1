@@ -1428,6 +1428,16 @@ body{
   transform:scale(1);
 }
 
+.elven-wallet-items,.elven-wallet-items span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.elven-wallet-items{border-inline-start:1px solid #f59e0b66;padding-inline-start:8px;gap:9px}
+.elven-wallet-items svg{width:1.15em;height:1.15em}
+.elven-riddle-heading{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.elven-hint-button{border:1px solid #fbbf2477;border-radius:10px;background:#fbbf2412;color:#fde68a;font:inherit;font-size:.85rem;padding:6px 10px;cursor:pointer}
+.elven-hint-box{margin-block:8px;padding:8px;border-radius:10px;background:#fbbf241a;color:#fef3c7;font-size:.9rem;direction:rtl}
+.elven-hint-box button{margin-block-start:6px}
+.elven-hint-box[hidden],.elven-hint-button[hidden]{display:none}
+.elven-math-option:disabled:not(.is-correct){opacity:.45}
+
 .elven-star-bar.is-popping{
   animation:elven-star-pop .45s cubic-bezier(.175,.885,.32,1.275);
 }

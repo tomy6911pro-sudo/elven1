@@ -10,7 +10,7 @@
 let context = null;
 let unlockBound = false;
 
-function audioContext() {
+export function audioContext() {
   if (context) return context;
 
   const Ctor = window.AudioContext || window.webkitAudioContext;

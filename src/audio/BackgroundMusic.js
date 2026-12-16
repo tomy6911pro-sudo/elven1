@@ -89,7 +89,18 @@ class BackgroundMusic {
     this._fadeTo(this._targetVolume(), duration);
   }
 
+  suspendForRiddle() {
+    this.riddleCount = (this.riddleCount || 0) + 1;
+    this._fadeTo(0, 650);
+  }
+
+  resumeAfterRiddle() {
+    this.riddleCount = Math.max(0, (this.riddleCount || 0) - 1);
+    this._fadeTo(this._targetVolume(), 850);
+  }
+
   stop() {
+    this.riddleCount = 0;
     this.duckCount = 0;
 
     if (!this.element) return;
@@ -113,6 +124,7 @@ class BackgroundMusic {
   }
 
   _targetVolume() {
+    if (this.riddleCount > 0) return 0;
     // Fixed levels: 30% normally, 15% while a dialogue line is playing.
     return this.duckCount > 0 ? getDuckedMusicVolume() : getMusicVolume();
   }

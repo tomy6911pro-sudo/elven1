@@ -2,6 +2,9 @@
  * پنل سؤال ریاضی — ۷ × ۶
  * بدون وابستگی به کتابخانه؛ HTML/CSS خالص با اعداد فارسی.
  */
+import { balance, changeStars, starBar } from './StarWallet.js';
+import { playAnswerSound, startRiddleMusic } from '../audio/RiddleSound.js';
+
 const FA_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
 
 export function toFa(value) {
@@ -34,6 +37,9 @@ export class MathQuestionPanel {
     answer = 42,
     label: title = 'معمای خانم مهتاب',
     textbook = false,
+    hint = '',
+    state = null,
+    continuousMusic = false,
     onAnswer = null
   } = {}) {
     this.parent = parent;
@@ -41,6 +47,8 @@ export class MathQuestionPanel {
     this.options = options;
     this.answer = answer;
     this.onAnswer = onAnswer;
+    this.state = state;
+    this.continuousMusic = continuousMusic;
 
     this.root = document.createElement('div');
     this.root.className = 'elven-math';
@@ -93,7 +101,48 @@ export class MathQuestionPanel {
       return button;
     });
 
-    this.panel.append(label, this.questionEl, this.optionsEl, this.feedback);
+    const heading = document.createElement('div');
+    heading.className = 'elven-riddle-heading';
+    heading.append(this.questionEl);
+    if (hint) {
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'elven-hint-button';
+      toggle.textContent = '◇ راهنما';
+      toggle.setAttribute('aria-expanded', 'false');
+      const help = document.createElement('div');
+      help.className = 'elven-hint-box';
+      help.hidden = true;
+      const text = document.createElement('div');
+      text.textContent = 'با دادن ۲ ستاره راهنما را دریافت کن';
+      const buy = document.createElement('button');
+      buy.type = 'button';
+      buy.className = 'elven-hint-button';
+      buy.textContent = 'دریافت راهنما';
+      help.append(text, buy);
+      heading.append(toggle);
+      toggle.onclick = () => {
+        if (this.resolved) return;
+        help.hidden = !help.hidden;
+        toggle.setAttribute('aria-expanded', String(!help.hidden));
+      };
+      buy.onclick = () => {
+        if (this.resolved || buy.hidden) return;
+        if (balance(this.state) < 2) {
+          text.textContent = 'برای دریافت راهنما دست‌کم ۲ ستاره لازم داری.';
+          return;
+        }
+        changeStars(this.state, -2);
+        text.textContent = hint;
+        buy.hidden = true;
+        const wrong = options.findIndex(value => !this._isCorrect(value));
+        if (wrong !== -1) this.buttons[wrong].disabled = true;
+      };
+      this.hintToggle = toggle;
+      this.panel.append(label, heading, help, this.optionsEl, this.feedback);
+    } else {
+      this.panel.append(label, heading, this.optionsEl, this.feedback);
+    }
     this.root.append(this.panel);
     this.parent.append(this.root);
 
@@ -104,6 +153,8 @@ export class MathQuestionPanel {
   }
 
   show() {
+    if (this.state) starBar(this.state);
+    if (!this.continuousMusic) this.endMusic = startRiddleMusic();
     this.root.hidden = false;
     requestAnimationFrame(() => this.root.classList.add('is-visible'));
     window.addEventListener('keydown', this._onKey);
@@ -118,11 +169,18 @@ export class MathQuestionPanel {
     }, 320);
   }
 
-  _choose(value, button) {
-    if (this.resolved) return;
+  _isCorrect(value) {
+    return Array.isArray(this.answer) ? this.answer.includes(value) : value === this.answer;
+  }
 
-    if (Array.isArray(this.answer) ? this.answer.includes(value) : value === this.answer) {
+  _choose(value, button) {
+    if (this.resolved || button.disabled) return;
+
+    if (this._isCorrect(value)) {
       this.resolved = true;
+      if (this.state) changeStars(this.state, 3);
+      playAnswerSound(true);
+      if (this.hintToggle) this.hintToggle.disabled = true;
       button.classList.add('is-correct');
       this.feedback.textContent = 'آفرین! درست بود.';
       this.feedback.classList.add('is-correct');
@@ -136,6 +194,8 @@ export class MathQuestionPanel {
       return;
     }
 
+    if (this.state) changeStars(this.state, -1);
+    playAnswerSound(false);
     button.classList.add('is-wrong');
     this.feedback.textContent = 'اشکالی نداره، یه بار دیگه فکر کن.';
     this.feedback.classList.remove('is-correct');
@@ -152,6 +212,7 @@ export class MathQuestionPanel {
   }
 
   dispose() {
+    this.endMusic?.();
     window.removeEventListener('keydown', this._onKey);
     this.root.remove();
   }

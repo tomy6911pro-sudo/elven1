@@ -10,8 +10,7 @@ import { HOUSES } from '../world/village/VillageMap.js';
 const KEYS = Object.freeze({
   stage: 'mahtabQuest.stage',
   star: 'quests.mahtab.star',
-  answered: 'quests.mahtab.answered',
-  totalStars: 'stars'
+  answered: 'quests.mahtab.answered'
 });
 
 const MAHTAB_HOUSE_ID = 'E';
@@ -251,6 +250,8 @@ export class MahtabQuest {
 
   _openQuestion(done) {
     this.panel = new MathQuestionPanel({
+      state: this.state,
+      hint: 'ضرب را به شکل جمع ببین: هفت را شش بار جمع کن، یا آن را به دو گروه سه‌تایی تقسیم کن.',
       question: '۷ × ۶ = ؟',
       options: [42, 36, 48],
       answer: 42,
@@ -272,15 +273,10 @@ export class MahtabQuest {
     this._setState(KEYS.answered, true);
     this._setState(KEYS.stage, 'done');
 
-    const totalStars =
-      Number(this._getState(KEYS.totalStars, 0)) + 1;
-
-    this._setState(KEYS.totalStars, totalStars);
-
-    this.hud?.showQuest('ستاره‌ی مهتاب را گرفتی');
+    this.hud?.showQuest('سه ستاره از معمای مهتاب گرفتی');
     this.minimap?.setCaption('مأموریت کامل شد');
 
-    this._showVictoryAndStars(totalStars);
+    this._showVictoryAndStars();
     playVictory();
 
     this._hideTimer = window.setTimeout(() => {
@@ -291,32 +287,7 @@ export class MahtabQuest {
     }, 2000);
   }
 
-  _showVictoryAndStars(starCount) {
-    let starBar = document.getElementById('elven-star-bar');
-
-    if (!starBar) {
-      starBar = document.createElement('div');
-      starBar.id = 'elven-star-bar';
-      starBar.className = 'elven-star-bar';
-
-      document.body.appendChild(starBar);
-    }
-
-    const persianDigits = (n) =>
-      n.toString().replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
-
-    starBar.innerHTML =
-      '<span class="elven-star-icon">⭐</span>' +
-      `<span>${persianDigits(starCount)} ستاره</span>`;
-
-    /*
-     * Placement and size live in css/main.css (.elven-star-bar): the top-right corner normally, and the left
-     * corner in landscape, where the top-right corner belongs to the quest tracker.
-     */
-    starBar.classList.remove('is-popping');
-    void starBar.offsetWidth; // restart the pop animation for the new count
-    starBar.classList.add('is-popping');
-
+  _showVictoryAndStars() {
     const banner = document.createElement('div');
 
     banner.style.position = 'fixed';
@@ -344,7 +315,7 @@ export class MahtabQuest {
         مأموریت با موفقیت انجام شد!
       </div>
       <div style="font-size:16px;color:#cbd5e1;">
-        یک ستاره پاداش دریافت کردی
+        سه ستاره برای پاسخ درست دریافت کردی
       </div>
     `;
 

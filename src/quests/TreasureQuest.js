@@ -290,8 +290,33 @@ export class TreasureQuest {
     crystal.position.y = 6.15;
     gate.add(crystal);
 
+    const sockets = [1.08, 0, -1.08].map(x => {
+      const slot = addMesh(door, new THREE.BoxGeometry(.49, .49, .09), bronze, x, 2.9, .55);
+      slot.rotation.z = Math.PI / 4;
+      const inset = addMesh(door, new THREE.BoxGeometry(.37, .37, .08), doorMat, x, 2.9, .61);
+      inset.rotation.z = Math.PI / 4;
+      const gem = addMesh(door, new THREE.OctahedronGeometry(.29), new THREE.MeshStandardMaterial({
+        color: 0x9af7ff, emissive: 0x22bbff, emissiveIntensity: 1.5, roughness: .22
+      }), x, 2.9, .79);
+      gem.visible = false;
+      return gem;
+    });
+    const portal = addMesh(gate, new THREE.PlaneGeometry(3.3, 5.1), new THREE.ShaderMaterial({
+      side: THREE.DoubleSide,
+      uniforms: { time: { value: 0 } },
+      vertexShader: `varying vec2 p; void main(){p=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+      fragmentShader: `varying vec2 p; uniform float time;
+        void main(){float r=length(p); if(r>1.) discard;
+          float a=atan(p.y,p.x); float edge=pow(r,6.);
+          float wave=pow(.5+.5*sin(5.*a+22.*r-time*3.),4.);
+          vec3 color=vec3(.012,.006,.035)+vec3(.26,.11,.7)*edge*(.4+wave);
+          color+=vec3(.22,.7,1.)*smoothstep(.94,1.,r)*.75;
+          gl_FragColor=vec4(color,1.);
+        }`
+    }), 0, 2.55, -.27);
+    portal.visible = false;
     group.add(gate);
-    this.gate = { ...GATE_POSITION, root: gate, ring, crystal, door, opened: false };
+    this.gate = { ...GATE_POSITION, root: gate, ring, crystal, door, sockets, portal, opened: false };
 
   }
 
@@ -394,6 +419,16 @@ export class TreasureQuest {
     if (this.gate) {
       this.gate.ring.rotation.z += dt * 0.5;
       this.gate.crystal.rotation.y += dt * 1.2;
+      if (this.gate.portal.visible) this.gate.portal.material.uniforms.time.value += dt;
+    }
+    if (this._gateMotion) {
+      const motion = this._gateMotion;
+      motion.t = Math.min(1, motion.t + dt / motion.duration);
+      motion.step(motion.t);
+      if (motion.t === 1) {
+        this._gateMotion = null;
+        motion.resolve();
+      }
     }
 
     this.minimap?.update();
@@ -449,12 +484,7 @@ export class TreasureQuest {
     } else if (this._near.type === 'chest') {
       this._openChest(this._near.item);
     } else if (this._near.type === 'gate' && this.openedCount >= 3 && !this.gate.opened) {
-      this.gate.opened = true;
-      this.gate.door.visible = false;
-      this.interactBtn.hidden = true;
-      this._near = null;
-      this.hud.setObjective('دروازه باز شد!');
-      playVictory();
+      this._openGate();
     }
   }
 
@@ -537,7 +567,7 @@ export class TreasureQuest {
 
     this._refreshMarkers();
     this._refreshKeyHud();
-    this._showReward('diamond');
+    this._showReward('diamond', this.openedCount === 3 ? () => this._previewGate() : null);
 
     this.interactBtn.hidden = true;
     this._near = null;
@@ -546,13 +576,77 @@ export class TreasureQuest {
     );
   }
 
-  _showReward(kind) {
+  async _gateCamera(action, overview = false) {
+    const { cameraRig: rig } = this.scene;
+    const { root } = this.gate;
+    const from = rig.camera.position.clone();
+    const originalLook = rig.camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(6).add(from);
+    const controller = rig.controller;
+    const front = root.localToWorld(new THREE.Vector3(0, 3.2, 12.5));
+    const target = root.localToWorld(new THREE.Vector3(0, 2.9, 0));
+    rig.setController(null);
+    try {
+      if (overview) {
+        const lift = from.clone(); lift.y += 6;
+        if (!await rig.transitionTo({ position: lift, lookAt: originalLook, duration: .55 }) || this.disposed) return;
+        const high = front.clone(); high.y += 7;
+        if (!await rig.transitionTo({ position: high, lookAt: target, duration: 1.15 }) || this.disposed) return;
+      }
+      if (!await rig.transitionTo({ position: front, lookAt: target, duration: overview ? .48 : .75 }) || this.disposed) return;
+      await action();
+      if (!this.disposed) await rig.transitionTo({ position: from, lookAt: originalLook, duration: .85 });
+    } finally {
+      if (!this.disposed) {
+        rig.setController(controller);
+        this._setLocked(false);
+      }
+    }
+  }
+
+  _previewGate() {
+    return this._gateCamera(() => this._wait(2000), true);
+  }
+
+  _animateGate(duration, step) {
+    return new Promise(resolve => { this._gateMotion = { t: 0, duration, step, resolve }; });
+  }
+
+  async _openGate() {
+    this._setLocked(true);
+    this.interactBtn.hidden = true;
+    this._near = null;
+    await this._gateCamera(async () => {
+      const { sockets, door, portal } = this.gate;
+      for (const gem of sockets) {
+        if (this.disposed) return;
+        gem.visible = true;
+        await this._animateGate(.65, t => {
+          gem.position.z = .79 + 3 * (1 - t) ** 2;
+          gem.position.y = 2.9 + Math.sin(t * Math.PI) * .75;
+          gem.rotation.y = t * Math.PI * 2;
+          gem.scale.setScalar(1 + .55 * (1 - t));
+        });
+      }
+      if (this.disposed) return;
+      portal.visible = true;
+      playVictory();
+      await this._animateGate(1.25, t => { door.scale.y = Math.cos(t * Math.PI / 2); });
+      if (this.disposed) return;
+      door.visible = false;
+      this.gate.opened = true;
+      this.hud.setObjective('دروازه باز شد!');
+      await this._wait(900);
+    });
+  }
+
+  _showReward(kind, after = null) {
     this._removeReward = showReward(kind);
     playVictory();
     this._later(() => {
       this._removeReward?.();
       this._removeReward = null;
-      this._setLocked(false);
+      if (after) after();
+      else this._setLocked(false);
     }, 2600);
   }
 
@@ -560,6 +654,8 @@ export class TreasureQuest {
     if (this.disposed) return;
     this.disposed = true;
     for (const t of this._timers) window.clearTimeout(t);
+    this._gateMotion?.resolve();
+    this._gateMotion = null;
     this._removeReward?.();
     this._endStoneMusic?.();
     this._panel?.dispose();

@@ -7,10 +7,20 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>ELVEN — الون</title>
-<link rel="stylesheet" href="css/main.css">
-<!-- Resolves `import ... from 'three'` to the locally stored copy. See vendor/three/README.txt -->
+<link rel="stylesheet" href="css/main.css?v=diamond-reveal-1">
+<!-- Version the reward's full import chain: a query on the page does not refresh its modules. -->
 <script type="importmap">
-{ "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+{
+  "imports": {
+    "three": "./vendor/three/three.module.js",
+    "three/addons/": "./vendor/three/addons/",
+    "./src/core/Engine.js": "./src/core/Engine.js?v=diamond-reveal-1",
+    "./src/scenes/index.js": "./src/scenes/index.js?v=diamond-reveal-1",
+    "./src/scenes/VillageScene.js": "./src/scenes/VillageScene.js?v=diamond-reveal-1",
+    "./src/quests/TreasureQuest.js": "./src/quests/TreasureQuest.js?v=diamond-reveal-1",
+    "./src/ui/DiamondReward.js": "./src/ui/DiamondReward.js?v=diamond-reveal-1"
+  }
+}
 </script>
 </head>
 <body>
@@ -99,6 +109,6 @@
 <noscript><div class="noscript">ELVEN needs JavaScript. / برای اجرای بازی، جاوااسکریپت باید فعال باشد.</div></noscript>
 <!-- type="module": the menu shares the music level and the quality key with the engine (src/audio, src/graphics). -->
 <script type="module" src="src/ui/MainMenu.js"></script>
-<script type="module" src="src/main.js"></script>
+<script type="module" src="src/main.js?v=diamond-reveal-1"></script>
 </body>
 </html>

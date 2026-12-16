@@ -3,7 +3,7 @@ import { playVictory } from '../audio/VictorySound.js';
 import { QuestHud } from '../ui/QuestHud.js';
 import { MiniMap } from '../ui/MiniMap.js';
 import { MathQuestionPanel } from '../ui/MathQuestionPanel.js';
-import { showDiamondReward } from '../ui/DiamondReward.js';
+import { showReward } from '../ui/DiamondReward.js';
 import { starBar } from '../ui/StarWallet.js';
 import { startRiddleMusic } from '../audio/RiddleSound.js';
 import { groundHeight } from '../world/village/VillageMap.js';
@@ -486,9 +486,7 @@ export class TreasureQuest {
     stone.root.visible = false;
     this._refreshMarkers();
     this._refreshKeyHud();
-    playVictory();
-
-    this._setLocked(false);
+    this._showReward('key');
     this.hud.setObjective('کلید را گرفتی! حالا یک صندوق باز کن');
   }
 
@@ -539,13 +537,7 @@ export class TreasureQuest {
 
     this._refreshMarkers();
     this._refreshKeyHud();
-    this._removeDiamondReward = showDiamondReward();
-    this._later(() => {
-      this._removeDiamondReward?.();
-      this._removeDiamondReward = null;
-      this._setLocked(false);
-    }, 2600);
-    playVictory();
+    this._showReward('diamond');
 
     this.interactBtn.hidden = true;
     this._near = null;
@@ -554,11 +546,21 @@ export class TreasureQuest {
     );
   }
 
+  _showReward(kind) {
+    this._removeReward = showReward(kind);
+    playVictory();
+    this._later(() => {
+      this._removeReward?.();
+      this._removeReward = null;
+      this._setLocked(false);
+    }, 2600);
+  }
+
   dispose() {
     if (this.disposed) return;
     this.disposed = true;
     for (const t of this._timers) window.clearTimeout(t);
-    this._removeDiamondReward?.();
+    this._removeReward?.();
     this._endStoneMusic?.();
     this._panel?.dispose();
     this._panel = null;

@@ -1439,6 +1439,11 @@ body{
   width:min(48vw,44vh,285px);height:auto;filter:drop-shadow(0 0 24px #22d3ee) drop-shadow(0 0 8px #fff);
   animation:elven-diamond-rise .65s cubic-bezier(.2,.75,.25,1.15) both;
 }
+.elven-key-reward{
+  background:radial-gradient(ellipse at center,rgba(62,39,10,.8),rgba(0,0,0,.96) 78%);
+  color:#fff4cf;text-shadow:0 0 18px #f59e0b;
+}
+.elven-key-reward svg{filter:drop-shadow(0 0 24px #fbbf24) drop-shadow(0 0 8px #fff0a3)}
 @keyframes elven-diamond-scene{0%,100%{opacity:0} 16%,85%{opacity:1}}
 @keyframes elven-diamond-rise{from{opacity:0;transform:translateY(22px) scale(.65)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.elven-diamond-reward svg{animation:none}}

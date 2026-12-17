@@ -270,12 +270,6 @@ export class VillageScene extends BaseScene {
             getSpeed: () => this.player.speed,
             cfg: CONFIG.cameraRig,
             input: this.input,
-            onClose: (distance) => {
-              if (!this.intro?.active) {
-                this.player.object.visible =
-                  distance > 1.05;
-              }
-            }
           });
 
           this.player.teleport(

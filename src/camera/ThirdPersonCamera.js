@@ -58,7 +58,8 @@ export class ThirdPersonCamera {
 
     this.targetYaw -= look.x;
     this.targetPitch = clamp(this.targetPitch + look.y * (c.invertY ? -1 : 1), c.minPitch, c.maxPitch);
-    this.dist = clamp(this.dist + inp.consumeZoom(), c.minDistance, c.maxDistance);
+    const minDistance = Math.min(c.maxDistance, Math.max(c.minDistance, 3.2));
+    this.dist = clamp(this.dist + inp.consumeZoom(), minDistance, c.maxDistance);
 
     // While moving, gently return behind the character after the player stops manually orbiting.
     const speed = this.getSpeed ? this.getSpeed() : 0;
@@ -149,15 +150,15 @@ export class ThirdPersonCamera {
     this.effPitch = clamp(this.effPitch, c.minPitch, c.maxPitchBlocked);
 
     // Re-probe at the smoothed pitch before positioning the camera.
-    const result = probe(this.effPitch, cameraYaw);
+    const minBoom = Math.min(this.dist, 3.2);
+    let result = probe(this.effPitch, cameraYaw);
+    if (result.hit - margin < minBoom && best?.hit > result.hit) result = best;
     const direction = this._dir.set(result.dx, result.dy, result.dz);
-    const safeDistance = result.hit === Infinity
-      ? this.dist
-      : clamp(result.hit - margin, c.emergencyMinDistance, this.dist);
+    const safeDistance = clamp(result.hit - margin, minBoom, this.dist);
 
     const distanceRate = safeDistance < this.cur ? c.snapIn : c.relaxOut;
     this.cur += (safeDistance - this.cur) * (1 - Math.exp(-distanceRate * dt));
-    this.cur = Math.min(this.cur, safeDistance + 0.08);
+    this.cur = clamp(this.cur, minBoom, safeDistance + 0.08);
 
     this._pos.set(
       p.x + direction.x * this.cur,

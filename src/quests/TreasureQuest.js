@@ -368,7 +368,7 @@ export class TreasureQuest {
     if (!this.active) return;
     starBar(this.state).append(this.keyHud);
     this._keyCountEl.textContent = this.keys.toLocaleString('fa-IR');
-    this._diamondCountEl.textContent = this.openedCount.toLocaleString('fa-IR');
+    this._diamondCountEl.textContent = (this.gate?.opened ? 0 : this.openedCount).toLocaleString('fa-IR');
   }
 
   _activate(announce) {
@@ -671,6 +671,7 @@ export class TreasureQuest {
       if (this.disposed) return;
       door.visible = false;
       this.gate.opened = true;
+      this._refreshKeyHud();
       this._enterObservatory();
       await this._wait(750); // Fade to black before the camera returns to the player.
     });

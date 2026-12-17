@@ -389,6 +389,15 @@ export class VillageScene extends BaseScene {
         this.engine.state.set('quests.mahtab.star', true);
         this._startTreasureQuest();
         this._playVillageMusic();
+        if (window.location.pathname.endsWith('/gate-test.html') &&
+            new URLSearchParams(window.location.search).get('afterGate') === '1') {
+          const quest = this.treasureQuest;
+          if (quest?.gate) {
+            this.player.teleport(quest.gate.x - 3, quest.gate.z - 3);
+            quest._setLocked(true);
+            this.startNightReturn(quest);
+          }
+        }
         return;
       }
 

@@ -24,8 +24,8 @@ float noise(vec2 p) {
 }
 void main() {
   float fall = smoothstep(0.18, 0.5, vSlope);
-  // vUv.x = metres across the river, vUv.y = metres along the flow: stylised cells that drift downstream
-  vec2 q = vec2(vUv.x * 0.42, vUv.y * 0.30 - uTime * 0.55);
+  // vUv.y decreases downstream, so a positive time term moves the ripples away from the falls.
+  vec2 q = vec2(vUv.x * 0.42, vUv.y * 0.30 + uTime * 0.55);
   float n1 = noise(q * 1.6), n2 = noise(q * 3.1 + 7.0), n3 = noise(q * 0.8 - 3.0);
   vec3 col = mix(uShallow, uDeep, smoothstep(0.0, 1.3, vDepth));
   col = mix(col, uDeep * 0.82, smoothstep(0.45, 0.2, n3) * 0.5);

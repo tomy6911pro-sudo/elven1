@@ -17,8 +17,8 @@
 .elven-math-side-image>div{direction:rtl;min-width:0}
 @media(orientation:landscape) and (max-height:550px){
   .elven-observatory .elven-math-side-image{width:min(92vw,720px);padding:8px 12px;gap:8px}
-  .elven-math-side-image .elven-math-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
-  .elven-math-side-image .elven-math-option{padding:5px;min-height:32px;font-size:clamp(12px,3.8vh,16px);line-height:1.3}
+  .elven-math-side-image .elven-math-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+  .elven-math-side-image .elven-math-option{padding:5px;min-width:0;min-height:32px;font-size:clamp(12px,3.8vh,16px);line-height:1.3}
   .elven-math-side-image .elven-math-question{font-size:clamp(14px,4.6vh,19px);margin:0}
 }
 @keyframes observatory-out{from{opacity:1}to{opacity:0}}

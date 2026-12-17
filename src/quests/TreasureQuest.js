@@ -40,7 +40,7 @@ const STONE_QUESTIONS = [
 ];
 const SKY_QUESTIONS = [
   { ...quiz('حاصل تفریق زیر کدام است؟', ['۱۲ ساعت و ۲۱ دقیقه و ۴۰ ثانیه', '۱۲ ساعت و ۲۰ دقیقه و ۲۰ ثانیه', '۱۲ ساعت و ۲۰ دقیقه و ۴۰ ثانیه', '۱۱ ساعت و ۲۰ دقیقه و ۴۰ ثانیه'], 2),
-    questionImage: 'assets/quiz/observatory-subtraction.webp', imageAlt: '۱۵ ساعت و ۴۱ دقیقه و ۲۸ ثانیه منهای ۳ ساعت و ۲۰ دقیقه و ۴۸ ثانیه',
+    sideImage: true, questionImage: 'assets/quiz/observatory-subtraction.webp', imageAlt: '۱۵ ساعت و ۴۱ دقیقه و ۲۸ ثانیه منهای ۳ ساعت و ۲۰ دقیقه و ۴۸ ثانیه',
     hint: 'برای کم کردن ثانیه‌ها، یک دقیقه را به ۶۰ ثانیه تبدیل کن.' },
   { ...quiz('جاهای خالی الگو را کامل کن. گزینه‌ها از چپ به راست خوانده می‌شوند.', ['۱۶، ۲۵، ۳۶، ۴۹', '۱۲، ۱۵، ۱۸، ۲۱', '۱۶، ۲۳، ۳۰، ۳۷', '۱۶، ۲۵، ۳۵، ۴۸'], 0),
     questionImage: 'assets/quiz/observatory-pattern.webp', imageAlt: 'از چپ به راست: ۱، ۴، ۹ و چهار جای خالی', ltrOptions: true,
@@ -519,7 +519,7 @@ export class TreasureQuest {
     this._setLocked(true);
     this.interactBtn.hidden = true;
     this._observatory = showSilentObservatory((part, parent) =>
-      this._askQuestion({ ...SKY_QUESTIONS[part], parent }, 'معمای نقشهٔ ستاره‌ای'), () => {
+      this._askQuestion({ ...SKY_QUESTIONS[part], parent, continuousMusic: true }, 'معمای نقشهٔ ستاره‌ای'), () => {
       this._observatory = null;
       this._setLocked(false);
       this.hud.setObjective('نقشهٔ ستاره‌ای کامل شد!');

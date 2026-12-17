@@ -1,3 +1,6 @@
+import { backgroundMusic } from '../audio/BackgroundMusic.js';
+import { MusicTrack } from '../audio/MusicBus.js';
+
 const points = [[75,225],[153,170],[211,204],[260,116],[320,153],[365,74],[455,103]];
 const links = [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6]];
 const missing = [1,3,5];
@@ -25,20 +28,36 @@ export function showSilentObservatory(ask, onReturn) {
   const button = copy.querySelector('button');
   const lines = [...root.querySelectorAll('line')];
   const audio = new Audio(new URL('../../assets/audio/aren-observatory.mp3', import.meta.url));
+  const soundtrack = new MusicTrack(new URL('../../assets/audio/observatory-ambient.mp3', import.meta.url).href, { loop: true });
+  backgroundMusic.suspendForRiddle(0);
   let disposed = false;
+  let speaking = false;
+  soundtrack.volume = .30;
+  const startMusic = () => {
+    if (!disposed && soundtrack.paused) soundtrack.play().catch(() => {});
+  };
+  root.addEventListener('pointerdown', startMusic);
+  startMusic();
   let part = 0;
   let audioLimit;
   let exit;
   const ready = () => {
     if (disposed || !button.hidden) return;
     clearTimeout(audioLimit);
+    speaking = false;
     audio.pause();
+    soundtrack.fadeTo(.30, 450);
     text.textContent = 'برای بازگشت به دهکده، سه پیوند گمشدهٔ نقشهٔ ستاره‌ای را کامل کن.';
     button.hidden = false;
     button.textContent = 'ترمیم اولین پیوند';
     button.focus();
   };
   button.hidden = true;
+  audio.addEventListener('playing', () => {
+    if (disposed || !button.hidden || speaking) return;
+    speaking = true;
+    soundtrack.fadeTo(.10, 120);
+  });
   audio.addEventListener('ended', ready);
   audio.addEventListener('error', () => { if (!copy.hidden) ready(); });
   const intro = setTimeout(() => {
@@ -66,7 +85,10 @@ export function showSilentObservatory(ask, onReturn) {
     button.focus();
   });
   function dispose() {
+    if (disposed) return;
     disposed = true;
+    soundtrack.dispose();
+    backgroundMusic.resumeAfterRiddle();
     clearTimeout(intro);
     clearTimeout(audioLimit);
     clearTimeout(exit);

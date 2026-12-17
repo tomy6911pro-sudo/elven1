@@ -33,6 +33,7 @@ export class MathQuestionPanel {
   constructor({
     parent = document.body,
     question = '۷ × ۶ = ؟',
+    sideImage = false,
     questionImage = '',
     imageAlt = '',
     ltrOptions = false,
@@ -81,8 +82,8 @@ export class MathQuestionPanel {
       this.questionEl.textContent = question;
     }
 
-    if (questionImage) {
-      const image = document.createElement('img');
+    const image = questionImage ? document.createElement('img') : null;
+    if (image) {
       image.src = questionImage;
       image.alt = imageAlt;
       image.style.cssText = 'display:block;max-width:100%;max-height:25vh;width:auto;height:auto;margin:.5em auto 0;object-fit:contain';
@@ -160,6 +161,12 @@ export class MathQuestionPanel {
       this.panel.append(label, heading, help, this.optionsEl, this.feedback);
     } else {
       this.panel.append(label, heading, this.optionsEl, this.feedback);
+    }
+    if (sideImage && image) {
+      this.panel.classList.add('elven-math-side-image');
+      const content = document.createElement('div');
+      content.append(...this.panel.children);
+      this.panel.append(image, content);
     }
     this.root.append(this.panel);
     this.parent.append(this.root);

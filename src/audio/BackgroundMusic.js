@@ -89,9 +89,9 @@ class BackgroundMusic {
     this._fadeTo(this._targetVolume(), duration);
   }
 
-  suspendForRiddle() {
+  suspendForRiddle(duration = 650) {
     this.riddleCount = (this.riddleCount || 0) + 1;
-    this._fadeTo(0, 650);
+    this._fadeTo(0, duration);
   }
 
   resumeAfterRiddle() {

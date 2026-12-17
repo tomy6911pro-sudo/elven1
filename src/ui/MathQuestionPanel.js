@@ -33,6 +33,9 @@ export class MathQuestionPanel {
   constructor({
     parent = document.body,
     question = '۷ × ۶ = ؟',
+    questionImage = '',
+    imageAlt = '',
+    ltrOptions = false,
     options = [42, 36, 48],
     answer = 42,
     label: title = 'معمای خانم مهتاب',
@@ -78,6 +81,14 @@ export class MathQuestionPanel {
       this.questionEl.textContent = question;
     }
 
+    if (questionImage) {
+      const image = document.createElement('img');
+      image.src = questionImage;
+      image.alt = imageAlt;
+      image.style.cssText = 'display:block;max-width:100%;max-height:25vh;width:auto;height:auto;margin:.5em auto 0;object-fit:contain';
+      this.questionEl.append(image);
+    }
+
     this.feedback = document.createElement('div');
     this.feedback.className = 'elven-math-feedback';
     this.feedback.textContent = '';
@@ -92,7 +103,14 @@ export class MathQuestionPanel {
       button.className = 'elven-math-option';
       if (textbook) {
         button.append(`${['الف', 'ب', 'ج', 'د'][i]}) `);
-        renderFractions(button, value);
+        if (ltrOptions) {
+          const option = document.createElement('bdi');
+          option.dir = 'ltr';
+          renderFractions(option, value);
+          button.append(option);
+        } else {
+          renderFractions(button, value);
+        }
       } else {
         button.textContent = toFa(value);
       }

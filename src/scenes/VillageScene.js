@@ -26,6 +26,7 @@ import { PerformanceGovernor } from '../graphics/PerformanceGovernor.js';
 import { IntroCinematic } from '../cinematics/IntroCinematic.js';
 import { FirstVillageQuest } from '../quests/FirstVillageQuest.js';
 import { MahtabQuest } from '../quests/MahtabQuest.js';
+import { NightReturn } from '../cinematics/NightReturn.js';
 import { TreasureQuest } from '../quests/TreasureQuest.js';
 import { backgroundMusic } from '../audio/BackgroundMusic.js';
 
@@ -200,7 +201,7 @@ export class VillageScene extends BaseScene {
             cast: false,
             receive: false,
             name: 'WindowGlow'
-          });
+          }).visible = false;
 
           const bridge = buildBridge(rng);
 
@@ -217,6 +218,7 @@ export class VillageScene extends BaseScene {
         'چیدن بشکه‌ها، گاری و حصارها',
         () => {
           const props = buildProps(rng, houses.doors);
+          this.nightLampPositions = props.lampPositions;
 
           mesh(props.solid, materials.solid, {
             name: 'Props'
@@ -226,7 +228,7 @@ export class VillageScene extends BaseScene {
             cast: false,
             receive: false,
             name: 'LampGlow'
-          });
+          }).visible = false;
 
           props.colliders.forEach((collider) => {
             this.collision.add(collider);
@@ -482,6 +484,10 @@ export class VillageScene extends BaseScene {
     tryStart();
   }
 
+  startNightReturn(quest) {
+    this.nightReturn ??= new NightReturn(this, quest);
+  }
+
   _startTreasureQuest() {
     if (this.treasureQuest) return;
     this.treasureQuest = new TreasureQuest(this);
@@ -540,6 +546,7 @@ export class VillageScene extends BaseScene {
       this.treasureQuest?.update(dt);
     }
 
+    this.nightReturn?.update(dt);
     this._followSun();
 
     super.update(dt, time);
@@ -635,6 +642,8 @@ export class VillageScene extends BaseScene {
   }
 
   dispose() {
+    this.nightReturn?.dispose();
+    this.nightReturn = null;
     this._sceneEntered = false;
 
     if (this._storyCompleteHandler) {

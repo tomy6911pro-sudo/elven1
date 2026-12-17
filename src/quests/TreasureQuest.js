@@ -521,8 +521,7 @@ export class TreasureQuest {
     this._observatory = showSilentObservatory((part, parent) =>
       this._askQuestion({ ...SKY_QUESTIONS[part], parent, continuousMusic: true }, 'معمای نقشهٔ ستاره‌ای'), () => {
       this._observatory = null;
-      this._setLocked(false);
-      this.hud.setObjective('نقشهٔ ستاره‌ای کامل شد!');
+      this.scene.startNightReturn(this);
     });
   }
 

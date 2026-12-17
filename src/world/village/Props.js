@@ -130,5 +130,6 @@ export function buildProps(rng, houseDoors) {
   }
   for (const [x, z, rot] of lamps) { const y = heightAt(x, z); lamp(b, g, x, z, y, rot); circ(x, z, 0.2, y, 3.4, true); }
 
-  return { solid: b.toGeometry(), glow: g.toGeometry(), colliders };
+  return { solid: b.toGeometry(), glow: g.toGeometry(), colliders,
+    lampPositions: lamps.map(([x, z]) => [x, heightAt(x, z) + 3.15, z]) };
 }

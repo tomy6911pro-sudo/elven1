@@ -123,12 +123,13 @@ export class TreasureQuest {
     const params = new URLSearchParams(window.location.search);
     if (window.location.pathname.endsWith('/gate-test.html') ||
         (params.get('testQuest') === '2' && params.get('gateTest') === '1')) {
-      this.keys = 1;
+      const allDiamonds = params.get('diamonds') === '3';
+      this.keys = allDiamonds ? 0 : 1;
       for (const stone of this.stones) {
         stone.solved = true;
         stone.root.visible = false;
       }
-      for (const chest of this.chests.slice(0, 2)) {
+      for (const chest of allDiamonds ? this.chests : this.chests.slice(0, 2)) {
         chest.opened = true;
         chest.root.visible = false;
         this.openedCount += 1;

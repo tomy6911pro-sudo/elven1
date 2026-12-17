@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { BRIDGE, groundHeight, nearestPathPoint } from '../world/village/VillageMap.js';
 import { backgroundMusic } from '../audio/BackgroundMusic.js';
+import { MusicTrack } from '../audio/MusicBus.js';
 
 const VOICE_URL = new URL('../../assets/audio/aren-night-return.mp3', import.meta.url).href;
 
@@ -15,6 +16,12 @@ export class NightReturn {
     this.elapsed = 0;
     this.voice = new Audio(VOICE_URL);
     this.voice.preload = 'auto';
+    backgroundMusic.suspendForRiddle(0);
+    this.music = new MusicTrack(new URL('../../assets/audio/village-night.mp3', import.meta.url).href, { loop: true });
+    this.music.volume = .30;
+    this.startMusic = () => { if (this.music.paused) this.music.play().catch(() => {}); };
+    window.addEventListener('pointerdown', this.startMusic);
+    this.startMusic();
     quest.gate.root.visible = false;
     quest.interactBtn.hidden = true;
     quest.hud.setObjective('از پل به خانهٔ سامن برگرد.');
@@ -91,19 +98,17 @@ export class NightReturn {
     if (!audio) { this.finishLine(); return; }
     const done = () => { if (this.phase === 'line') this.finishLine(); };
     audio.onended = audio.onerror = done;
-    backgroundMusic.duck(180);
-    this.ducked = true;
+    audio.onplaying = () => this.music.fadeTo(.15, 180);
     audio.play().catch(done);
   }
 
   clearLine() {
     if (this.voice) {
-      this.voice.onended = this.voice.onerror = null;
+      this.voice.onended = this.voice.onerror = this.voice.onplaying = null;
       this.voice.pause();
       this.voice = null;
     }
-    if (this.ducked) backgroundMusic.release(450);
-    this.ducked = false;
+    this.music.fadeTo(.30, 450);
   }
 
   finishLine() {
@@ -153,6 +158,9 @@ export class NightReturn {
 
   dispose() {
     this.clearLine();
+    window.removeEventListener('pointerdown', this.startMusic);
+    this.music.dispose();
+    backgroundMusic.resumeAfterRiddle();
     this.decor.removeFromParent();
     this.stars.geometry.dispose();
     this.stars.material.dispose();

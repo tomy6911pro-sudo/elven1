@@ -15,7 +15,7 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -34,6 +34,8 @@ jobs:
           cp index.html _site/gate-test.html
           cp ELVEN.html _site/
           [ -f .htaccess ] && cp .htaccess _site/ || true
+          cmp _site/index.html _site/gate-test.html
+          test -s _site/assets/audio/village-night.mp3
           touch _site/.nojekyll
 
       # Tries to turn Pages on (build type: GitHub Actions) by itself. On repositories whose GITHUB_TOKEN may not

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { BRIDGE, groundHeight, nearestPathPoint } from '../world/village/VillageMap.js';
 import { backgroundMusic } from '../audio/BackgroundMusic.js';
 
-const LINE = 'اوه خدای من، شب شده! حتماً سامن نگرانم شده. باید زودتر برگردم.';
+const VOICE_URL = new URL('../../assets/audio/aren-night-return.mp3', import.meta.url).href;
 
 export class NightReturn {
   constructor(village, quest) {
@@ -13,6 +13,8 @@ export class NightReturn {
     this.fov = rig.targetFov;
     this.phase = 'behind';
     this.elapsed = 0;
+    this.voice = new Audio(VOICE_URL);
+    this.voice.preload = 'auto';
     quest.gate.root.visible = false;
     quest.interactBtn.hidden = true;
     quest.hud.setObjective('از پل به خانهٔ سامن برگرد.');
@@ -53,6 +55,8 @@ export class NightReturn {
     // Stop player input until the first-person shot and line are finished.
     rig.setController(null);
     const p = player.position;
+    const heading = Math.atan2(BRIDGE.x1 - p.x, BRIDGE.z - p.z);
+    player.teleport(p.x, p.z, heading);
     this.eye = p.clone().add(new THREE.Vector3(0, 1.65, 0));
     this.forward = new THREE.Vector3(Math.sin(player.heading), 0, Math.cos(player.heading));
     rig.transitionTo({ position: this.eye.clone().addScaledVector(this.forward, -3.4).add(new THREE.Vector3(0, .65, 0)),
@@ -70,7 +74,7 @@ export class NightReturn {
     } else if (this.phase === 'lookUp') {
       if (this.elapsed > .65) player.object.visible = false;
       if (this.elapsed >= 1.25) this.speak();
-    } else if (this.phase === 'line' && (this.elapsed >= 12 || (this.elapsed >= 4.5 && !this.speech))) {
+    } else if (this.phase === 'line' && this.elapsed >= 45) {
       this.finishLine();
     } else if (this.phase === 'walkToBridge') {
       const p = player.position;
@@ -83,28 +87,21 @@ export class NightReturn {
   speak() {
     this.phase = 'line';
     this.elapsed = 0;
-    const caption = this.caption = document.createElement('div');
-    caption.className = 'elven-night-caption';
-    caption.dir = 'rtl';
-    caption.setAttribute('role', 'status');
-    caption.textContent = `آرن: ${LINE}`;
-    document.body.append(caption);
-    const synth = globalThis.speechSynthesis;
-    const voice = synth?.getVoices().find(v => /^fa(?:-|$)/i.test(v.lang));
-    if (!voice || !globalThis.SpeechSynthesisUtterance) return;
-    const speech = this.speech = new SpeechSynthesisUtterance(LINE);
-    speech.voice = voice;
-    speech.lang = 'fa-IR';
-    speech.onend = speech.onerror = () => { this.speech = null; };
+    const audio = this.voice;
+    if (!audio) { this.finishLine(); return; }
+    const done = () => { if (this.phase === 'line') this.finishLine(); };
+    audio.onended = audio.onerror = done;
     backgroundMusic.duck(180);
     this.ducked = true;
-    synth.speak(speech);
+    audio.play().catch(done);
   }
 
   clearLine() {
-    this.caption?.remove();
-    if (this.speech) globalThis.speechSynthesis?.cancel();
-    this.speech = null;
+    if (this.voice) {
+      this.voice.onended = this.voice.onerror = null;
+      this.voice.pause();
+      this.voice = null;
+    }
     if (this.ducked) backgroundMusic.release(450);
     this.ducked = false;
   }

@@ -1,7 +1,5 @@
-import { audioContext } from '../audio/MusicBus.js';
-
-const URL_FIRE = new URL('../../assets/video/ending-fire.mp3', import.meta.url).href;
-const URL_MP4 = new URL('../../assets/video/part-one-ending.mp4', import.meta.url).href;
+const URL_MP4 = new URL('../../assets/video/part-one-ending.mp4?v=fire-mux-1', import.meta.url).href;
+const FILM_END = 44;
 const URL_STILL = new URL('../../assets/video/ending-village.webp', import.meta.url).href;
 
 export class PartOneEnding {
@@ -17,9 +15,9 @@ export class PartOneEnding {
     this.status = this.root.querySelector('p');
     this.video.onplaying = () => {
       if (!this.still.hasAttribute('src')) this.still.src = URL_STILL;
-      this.prepareFire();
     };
-    this.video.onended = () => this.showCredits();
+    this.video.ontimeupdate = () => this.showCredits(this.video.currentTime - FILM_END);
+    this.video.onended = () => location.replace(new URL('../../', import.meta.url).href);
     this.prime = () => {
       if (this.started) return;
       this.prepare();
@@ -45,58 +43,18 @@ export class PartOneEnding {
     this.after(4250, () => { onFilm(); this.play(); });
   }
 
-  prepareFire() {
-    if (this.fireReady) return;
-    this.fireAbort = new AbortController();
-    const context = audioContext();
-    if (!context) {
-      this.fireAudio = new Audio(URL_FIRE);
-      this.fireAudio.preload = 'auto';
-      this.fireReady = Promise.resolve(null);
-      return;
+  showCredits(seconds) {
+    if (seconds < 0) return;
+    const classes = this.root.classList;
+    classes.add('fade-film');
+    classes.toggle('show-credits', seconds >= 1.05 && seconds < 28);
+    const title = seconds >= 5.2 && seconds < 13;
+    const author = seconds >= 14.7 && seconds < 24.3;
+    if (title || author) {
+      const text = title ? 'پایان قسمت اول' : 'سازنده بازی: محسن جعفری';
+      if (this.status.textContent !== text) this.status.textContent = text;
     }
-    this.fireReady = fetch(URL_FIRE, { signal: this.fireAbort.signal })
-      .then(response => {
-        if (!response.ok) throw new Error(`Credits audio: ${response.status}`);
-        return response.arrayBuffer();
-      })
-      .then(bytes => context.decodeAudioData(bytes))
-      .catch(() => null);
-  }
-
-  async playFire() {
-    const started = performance.now();
-    this.prepareFire();
-    if (this.fireAudio) { this.fireAudio.play().catch(() => {}); return; }
-    const buffer = await this.fireReady;
-    if (!buffer || !this.root.isConnected) return;
-    const offset = (performance.now() - started) / 1000;
-    if (offset >= buffer.duration) return;
-    const context = audioContext();
-    this.fireSource = context.createBufferSource();
-    this.fireSource.buffer = buffer;
-    this.fireSource.connect(context.destination);
-    this.fireSource.start(0, offset);
-  }
-
-  showCredits() {
-    if (this.creditsStarted) return;
-    this.creditsStarted = true;
-    this.root.classList.add('fade-film');
-    this.playFire();
-    this.after(1050, () => this.root.classList.add('show-credits'));
-    this.after(5200, () => {
-      this.status.textContent = 'پایان قسمت اول';
-      this.root.classList.add('show-credit-text');
-    });
-    this.after(13000, () => this.root.classList.remove('show-credit-text'));
-    this.after(14700, () => {
-      this.status.textContent = 'سازنده بازی: محسن جعفری';
-      this.root.classList.add('show-credit-text');
-    });
-    this.after(24300, () => this.root.classList.remove('show-credit-text'));
-    this.after(28000, () => this.root.classList.remove('show-credits'));
-    this.after(30000, () => location.replace(new URL('../../', import.meta.url).href));
+    classes.toggle('show-credit-text', title || author);
   }
 
   async play() {
@@ -121,11 +79,7 @@ export class PartOneEnding {
   dispose() {
     window.removeEventListener('pointerdown', this.prime, true);
     this.timers.forEach(clearTimeout);
-    this.fireAbort?.abort();
-    this.fireAudio?.pause();
-    this.fireSource?.stop();
-    this.fireSource?.disconnect();
-    this.video.onplaying = this.video.onended = null;
+    this.video.onplaying = this.video.ontimeupdate = this.video.onended = null;
     this.video.pause();
     this.video.removeAttribute('src');
     this.video.load();

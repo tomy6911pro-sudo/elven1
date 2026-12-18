@@ -1,4 +1,4 @@
-const URL_MP4 = new URL('../../assets/video/part-one-ending.mp4?v=fire-mux-1', import.meta.url).href;
+const URL_MP4 = new URL('../../assets/video/part-one-ending.mp4?v=fire-light-1', import.meta.url).href;
 const FILM_END = 44;
 const URL_STILL = new URL('../../assets/video/ending-village.webp', import.meta.url).href;
 
@@ -18,14 +18,8 @@ export class PartOneEnding {
     };
     this.video.ontimeupdate = () => this.showCredits(this.video.currentTime - FILM_END);
     this.video.onended = () => location.replace(new URL('../../', import.meta.url).href);
-    this.prime = () => {
-      if (this.started) return;
-      this.prepare();
-      // Request playback in a real game gesture and pause before showing the film.
-      this.video.play().catch(() => {});
-      this.video.pause();
-    };
-    window.addEventListener('pointerdown', this.prime, { once: true, capture: true });
+    this.retries = 0;
+    this.video.onerror = () => { if (this.started && this.filmRequested) this.retry(); };
   }
 
   prepare() {
@@ -40,7 +34,7 @@ export class PartOneEnding {
     this.root.hidden = false;
     this.after(2350, () => this.root.classList.add('show-meteor'));
     this.after(3450, () => this.root.classList.add('show-curtain'));
-    this.after(4250, () => { onFilm(); this.play(); });
+    this.after(4250, () => { onFilm(); this.filmRequested = true; this.play(); });
   }
 
   showCredits(seconds) {
@@ -69,15 +63,21 @@ export class PartOneEnding {
   }
 
   retry() {
-    if (!this.root.isConnected || this.retries >= 2) return;
-    this.retries = (this.retries || 0) + 1;
-    this.after(2000, () => { this.video.load(); this.play(); });
+    if (!this.root.isConnected || this.retryPending || this.retries >= 2) return;
+    this.retries += 1;
+    this.retryPending = true;
+    this.after(2000, () => {
+      this.retryPending = false;
+      if (!this.video.paused && !this.video.error) return;
+      this.video.load();
+      this.play();
+    });
   }
 
   after(ms, fn) { this.timers.push(setTimeout(fn, ms)); }
 
   dispose() {
-    window.removeEventListener('pointerdown', this.prime, true);
+    this.video.onerror = null;
     this.timers.forEach(clearTimeout);
     this.video.onplaying = this.video.ontimeupdate = this.video.onended = null;
     this.video.pause();

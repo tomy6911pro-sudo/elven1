@@ -1,5 +1,7 @@
 import * as THREE from 'three';
-import { BRIDGE, groundHeight, nearestPathPoint } from '../world/village/VillageMap.js';
+import { BRIDGE, groundHeight } from '../world/village/VillageMap.js';
+import { Samen } from '../npc/Samen.js';
+import { PartOneEnding } from './PartOneEnding.js';
 import { backgroundMusic } from '../audio/BackgroundMusic.js';
 import { MusicTrack } from '../audio/MusicBus.js';
 
@@ -125,12 +127,15 @@ export class NightReturn {
     this.phase = 'bridge';
     this.elapsed = 0;
     this.quest._setLocked(true);
-    const { cameraRig: rig, houseDoors, player } = this.village;
-    const home = houseDoors?.find(d => d.id === 'B' || d.houseId === 'B');
-    const road = home && nearestPathPoint(home.x, home.z);
-    this.route = [[BRIDGE.x1, BRIDGE.z], [BRIDGE.x0 - .3, BRIDGE.z], [20, 16], [10, 21], [2, 29]];
-    if (home && road) this.route.push([road[0], road[1]], [home.x, home.z]);
-    else this.route.push([-5, 42]);
+    const { cameraRig: rig, player } = this.village;
+    this.samen = this.village.firstQuest?.samen;
+    if (!this.samen) {
+      this.samen = new Samen();
+      this.ownsSamen = true;
+      this.village.scene.add(this.samen.root);
+    }
+    this.samen.setPosition(BRIDGE.x1 - .8, BRIDGE.z, -Math.PI / 2);
+    this.route = [[BRIDGE.x1, BRIDGE.z], [BRIDGE.x0 + 1, BRIDGE.z]];
     this.target = new THREE.Vector3(player.position.x, player.position.y + 1.2, player.position.z);
     const x = BRIDGE.x1 + 5, z = BRIDGE.z + 3.8;
     rig.setController(null);
@@ -146,17 +151,28 @@ export class NightReturn {
     const step = Math.min(distance, 3.35 * dt);
     if (distance > .001) player.teleport(p.x + dx * step / distance, p.z + dz * step / distance, Math.atan2(dx, dz));
     player.model.animate(dt, 3.35, 0);
+    if (this.route.length === 1) this.samen.setPosition(Math.max(BRIDGE.x0 - .5, p.x - 1.5), BRIDGE.z, -Math.PI / 2);
     rig.lookAt(this.target.set(p.x, p.y + 1.15, p.z));
     if (distance - step > .001) return;
     this.route.shift();
     if (!this.route.length) {
-      this.phase = 'home';
+      this.phase = 'ending';
       player.model.animate(dt, 0, 0);
-      this.quest.hud.setObjective('آرن به خانهٔ سامن رسید.');
+      this.quest.hud.setObjective('');
+      const position = rig.camera.position.clone();
+      rig.transitionTo({ position, lookAt: position.clone().add(new THREE.Vector3(-10, 22, -3)), duration: 2.6 });
+      window.removeEventListener('pointerdown', this.startMusic);
+      this.music.fadeTo(0, 4100);
+      this.ending = new PartOneEnding(() => this.music.pause());
     }
   }
 
   dispose() {
+    this.ending?.dispose();
+    if (this.ownsSamen) {
+      this.samen.root.removeFromParent();
+      this.samen.dispose();
+    }
     this.clearLine();
     window.removeEventListener('pointerdown', this.startMusic);
     this.music.dispose();

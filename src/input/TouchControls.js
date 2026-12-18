@@ -44,7 +44,7 @@ export class TouchControls {
     this._on(window, 'keyup', (e) => this._keys.delete(e.code));
     this._on(window, 'blur', () => this.releaseAll());
     this._on(document, 'visibilitychange', () => { if (document.hidden) this.releaseAll(); });
-    this._on(window, 'resize', () => { if (!this._stick) this._rest(this.padMove, 'left'); if (!this._look.size) this._rest(this.padLook, 'right'); });
+    this._on(window, 'resize', () => this.releaseAll());
   }
 
   _on(t, type, fn, opts) { t.addEventListener(type, fn, opts); this._cleanups.push(() => t.removeEventListener(type, fn, opts)); }
@@ -61,22 +61,28 @@ export class TouchControls {
     this._place(pad, side === 'left' ? inset + s / 2 : w - inset - s / 2, h - Math.max(24, 0.1 * h) - s / 2);
     pad.knob.style.transform = ''; pad.classList.remove('on');
   }
-  _clampIn(zone, x, y) { // keep the floating pad fully inside its half of the screen
-    const r = zone.getBoundingClientRect(), s = this._size / 2 + 8;
-    return [Math.min(r.right - s, Math.max(r.left + s, x)) - r.left, Math.min(r.bottom - s, Math.max(r.top + s, y)) - r.top];
+  _local(zone, x, y) {
+    const r = zone.getBoundingClientRect();
+    return document.body.clientWidth > document.body.clientHeight && matchMedia('(orientation:portrait) and (pointer:coarse)').matches
+      ? [y - r.top, r.right - x] : [x - r.left, y - r.top];
+  }
+  _clampIn(zone, x, y) {
+    const s = this._size / 2 + 8;
+    return [Math.min(zone.clientWidth - s, Math.max(s, x)), Math.min(zone.clientHeight - s, Math.max(s, y))];
   }
 
   // ---- movement stick -------------------------------------------------------------------------------------
   _stickDown(e) {
     if (this._stick) return;
     e.preventDefault(); this.left.setPointerCapture(e.pointerId);
-    const [x, y] = this._clampIn(this.left, e.clientX, e.clientY), r = this.left.getBoundingClientRect();
-    this._stick = { id: e.pointerId, cx: x + r.left, cy: y + r.top };
+    const [x, y] = this._clampIn(this.left, ...this._local(this.left, e.clientX, e.clientY));
+    this._stick = { id: e.pointerId, cx: x, cy: y };
     this._place(this.padMove, x, y); this.padMove.classList.add('on'); this._stickMove(e);
   }
   _stickMove(e) {
     const s = this._stick; if (!s || e.pointerId !== s.id) return;
-    const max = this._size * 0.42; let dx = e.clientX - s.cx, dy = e.clientY - s.cy;
+    const [x, y] = this._local(this.left, e.clientX, e.clientY);
+    const max = this._size * 0.42; let dx = x - s.cx, dy = y - s.cy;
     const len = Math.hypot(dx, dy), l = Math.min(len, max);
     if (len > max) { dx *= max / len; dy *= max / len; }
     this.padMove.knob.style.transform = `translate(${dx}px,${dy}px)`;
@@ -92,14 +98,16 @@ export class TouchControls {
   // ---- camera swipe / pinch -------------------------------------------------------------------------------
   _lookDown(e) {
     e.preventDefault(); this.right.setPointerCapture(e.pointerId);
-    this._look.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (this._look.size === 1) { const [x, y] = this._clampIn(this.right, e.clientX, e.clientY); this._place(this.padLook, x, y); this.padLook.classList.add('on'); }
+    const [x, y] = this._local(this.right, e.clientX, e.clientY);
+    this._look.set(e.pointerId, { x, y });
+    if (this._look.size === 1) { this._place(this.padLook, ...this._clampIn(this.right, x, y)); this.padLook.classList.add('on'); }
     else this._pinchPrev = this._pinchDist();
   }
   _pinchDist() { const p = [...this._look.values()]; return p.length < 2 ? 0 : Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y); }
   _lookMove(e) {
     const p = this._look.get(e.pointerId); if (!p) return;
-    const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+    const [x, y] = this._local(this.right, e.clientX, e.clientY);
+    const dx = x - p.x, dy = y - p.y; p.x = x; p.y = y;
     if (this._look.size >= 2) { const d = this._pinchDist(); this._zoom += (this._pinchPrev - d) * this.pinchGain; this._pinchPrev = d; return; }
     const k = this.sensitivity / Math.min(innerWidth, innerHeight);      // one screen-height of swipe = `sensitivity` radians
     this._lookX += dx * k; this._lookY += dy * k * 0.8;

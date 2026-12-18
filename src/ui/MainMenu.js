@@ -422,7 +422,7 @@ import { getMusicVolume } from '../audio/MusicLevel.js';
     window.dispatchEvent(new CustomEvent('elven:story-complete'));
   }
 
-  async function startStory() {
+  function startStory() {
     if (storyStarted) return;
 
     storyStarted = true;
@@ -454,7 +454,8 @@ import { getMusicVolume } from '../audio/MusicLevel.js';
     // The same level the village and the opening cinematic use, so one slider governs all of them.
     music.volume = getMusicVolume();
 
-    try { await music.play(); } catch (_) {}
+    // A slow or blocked music request must not delay the visuals or narration.
+    music.play().catch(() => {});
 
     setStoryTimer(() => page.classList.add('elven-elder-entered'), 900);
 

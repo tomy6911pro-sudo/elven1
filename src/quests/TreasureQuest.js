@@ -100,7 +100,7 @@ const KEY_SVG =
   'fill="#fbbf24" stroke="#92400e" stroke-width="0.7"/></svg>';
 
 export class TreasureQuest {
-  constructor(scene) {
+  constructor(scene, checkpoint) {
     this.scene = scene;
     this.engine = scene.engine;
     this.state = scene.engine?.state;
@@ -134,6 +134,19 @@ export class TreasureQuest {
         chest.root.visible = false;
         this.openedCount += 1;
       }
+    }
+    if (checkpoint?.stage === 'diamonds' || checkpoint?.stage === 'night') {
+      this.keys = checkpoint.keys;
+      this.openedCount = this.chests.length;
+      for (const chest of this.chests) {
+        chest.opened = true;
+        chest.root.visible = false;
+      }
+      this.stones.forEach((stone, index) => {
+        stone.solved = checkpoint.stones.includes(index);
+        stone.root.visible = !stone.solved;
+      });
+      this.gate.opened = checkpoint.stage === 'night';
     }
     this._buildUi();
     this._refreshKeyHud();
@@ -604,6 +617,7 @@ export class TreasureQuest {
 
     this._refreshMarkers();
     this._refreshKeyHud();
+    if (this.openedCount === 3) this.scene.saveCheckpoint('diamonds');
     this._showReward('diamond', this.openedCount === 3 ? () => this._previewGate() : null);
 
     this.interactBtn.hidden = true;

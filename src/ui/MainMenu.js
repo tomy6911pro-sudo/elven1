@@ -2,6 +2,7 @@
 import { QUALITY_STORAGE_KEY } from '../graphics/GraphicsSettings.js';
 import { MusicTrack } from '../audio/MusicBus.js';
 import { getMusicVolume } from '../audio/MusicLevel.js';
+import { readCheckpoint } from '../core/Checkpoint.js';
 
 (() => {
   const root = document.getElementById('elven-main-menu');
@@ -487,6 +488,9 @@ import { getMusicVolume } from '../audio/MusicLevel.js';
     }, 3000);
   }
 
+  const resume = root.querySelector('[data-elven-action="continue"]');
+  if (resume) resume.disabled = !readCheckpoint();
+
   root.addEventListener('click', (event) => {
     const button = event.target.closest('[data-elven-action]');
     if (!button || button.disabled) return;
@@ -495,6 +499,16 @@ import { getMusicVolume } from '../audio/MusicLevel.js';
       case 'start':
         startStory();
         break;
+      case 'continue': {
+        const checkpoint = readCheckpoint();
+        if (!checkpoint) { button.disabled = true; break; }
+        root.classList.add('is-hidden');
+        root.setAttribute('aria-hidden', 'true');
+        window.__elvenCheckpoint = checkpoint;
+        window.__elvenStoryDone = true;
+        window.dispatchEvent(new CustomEvent('elven:story-complete'));
+        break;
+      }
       case 'settings':
         if (settings) settings.hidden = false;
         break;

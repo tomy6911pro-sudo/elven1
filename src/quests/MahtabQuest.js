@@ -272,6 +272,7 @@ export class MahtabQuest {
     this._setState(KEYS.star, true);
     this._setState(KEYS.answered, true);
     this._setState(KEYS.stage, 'done');
+    this.scene.saveCheckpoint('mahtab');
 
     this.hud?.showQuest('سه ستاره از معمای مهتاب گرفتی');
     this.minimap?.setCaption('مأموریت کامل شد');

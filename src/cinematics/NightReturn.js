@@ -7,7 +7,7 @@ import { MusicTrack } from '../audio/MusicBus.js';
 const VOICE_URL = new URL('../../assets/audio/aren-night-return.mp3', import.meta.url).href;
 
 export class NightReturn {
-  constructor(village, quest) {
+  constructor(village, quest, resumed = false) {
     this.village = village;
     this.quest = quest;
     const { scene, atmosphere, player, cameraRig: rig } = village;
@@ -59,6 +59,11 @@ export class NightReturn {
       const light = new THREE.PointLight(0xffae58, 28, 12, 2);
       light.position.set(x, y, z);
       this.decor.add(light);
+    }
+    if (resumed) {
+      this.phase = 'walkToBridge';
+      this.ending = new PartOneEnding();
+      return;
     }
     // Stop player input until the first-person shot and line are finished.
     rig.setController(null);
@@ -119,6 +124,7 @@ export class NightReturn {
     this.phase = 'walkToBridge';
     this.ending = new PartOneEnding();
     this.quest._setLocked(false);
+    this.village.saveCheckpoint('night');
   }
 
   startBridge() {

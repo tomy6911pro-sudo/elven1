@@ -27,6 +27,7 @@ import { IntroCinematic } from '../cinematics/IntroCinematic.js';
 import { FirstVillageQuest } from '../quests/FirstVillageQuest.js';
 import { MahtabQuest } from '../quests/MahtabQuest.js';
 import { NightReturn } from '../cinematics/NightReturn.js';
+import { saveCheckpoint } from '../core/Checkpoint.js';
 import { TreasureQuest } from '../quests/TreasureQuest.js';
 import { backgroundMusic } from '../audio/BackgroundMusic.js';
 
@@ -371,6 +372,13 @@ export class VillageScene extends BaseScene {
 
       this._storyCompleteReceived = true;
 
+      const checkpoint = window.__elvenCheckpoint;
+      delete window.__elvenCheckpoint;
+      if (checkpoint && !testTreasure) {
+        this._resumeCheckpoint(checkpoint);
+        return;
+      }
+
       if (testTreasure) {
         const root = this.controls?.root;
         if (root) {
@@ -394,8 +402,9 @@ export class VillageScene extends BaseScene {
       }
 
       this.intro.start()
-        .then(() => {
+        .then((completed) => {
           if (!this._sceneEntered) return;
+          if (completed) this.saveCheckpoint('intro');
           this.firstQuest?.start();
           this._startMahtabQuest();
           this._startTreasureQuest();
@@ -485,13 +494,37 @@ export class VillageScene extends BaseScene {
     tryStart();
   }
 
-  startNightReturn(quest) {
-    this.nightReturn ??= new NightReturn(this, quest);
+  saveCheckpoint(stage) {
+    saveCheckpoint(stage, this.player, ['diamonds', 'night'].includes(stage) ? this.treasureQuest : null);
   }
 
-  _startTreasureQuest() {
+  _resumeCheckpoint(checkpoint) {
+    this.player.teleport(checkpoint.x, checkpoint.z, checkpoint.heading);
+    this.cameraRig.setController(this.tpc);
+    const root = this.controls?.root;
+    if (root) {
+      root.hidden = false;
+      root.style.pointerEvents = '';
+      root.removeAttribute('aria-hidden');
+    }
+    if (checkpoint.stage === 'intro') {
+      this.firstQuest.start();
+      this._startMahtabQuest();
+    } else {
+      this.engine.state.set('quests.mahtab.star', true);
+    }
+    this._startTreasureQuest(checkpoint);
+    if (checkpoint.stage === 'night') this.startNightReturn(this.treasureQuest, true);
+    else this._playVillageMusic();
+  }
+
+  startNightReturn(quest, resumed = false) {
+    this.nightReturn ??= new NightReturn(this, quest, resumed);
+  }
+
+  _startTreasureQuest(checkpoint) {
     if (this.treasureQuest) return;
-    this.treasureQuest = new TreasureQuest(this);
+    this.treasureQuest = new TreasureQuest(this, checkpoint);
     this.treasureQuest.start();
   }
 

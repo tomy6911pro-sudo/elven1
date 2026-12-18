@@ -703,6 +703,9 @@ body{
 /* ---------- ELVEN narrator/story page ---------- */
 
 #elven-story-screen{
+  container-type:size;
+  --paper-x:50%;
+  --paper-w:min(48cqw,82.6cqh,760px);
   position:fixed;
   inset:0;
   z-index:70;
@@ -780,10 +783,9 @@ body{
   position:absolute;
   z-index:3;
   top:50%;
-  left:50%;
-  width:min(48vw,760px);
-  max-height:88vh;
-  object-fit:contain;
+  left:var(--paper-x);
+  width:var(--paper-w);
+  height:auto;
   opacity:0;
   pointer-events:none;
   transform:translate(-50%,-50%) scaleY(.04);
@@ -804,14 +806,14 @@ body{
 .elven-story-copy{
   position:absolute;
   z-index:4;
-  top:50%;
-  left:calc(50% - 18px);
-  width:min(29vw,410px);
-  max-width:410px;
-  max-height:48vh;
-  overflow:hidden;
+  top:calc(50% + var(--paper-w) * .018);
+  left:calc(var(--paper-x) - var(--paper-w) * .028);
+  width:calc(var(--paper-w) * .72);
+  max-height:calc(var(--paper-w) * .64);
+  overflow:auto;
+  scrollbar-width:thin;
   margin:0;
-  padding:8px 12px;
+  padding:2px 4px;
   direction:rtl;
   text-align:center;
   color:#ffd981;
@@ -837,6 +839,8 @@ body{
 
 #elven-story-screen.elven-scroll-open .elven-story-copy{
   opacity:1;
+  pointer-events:auto;
+  touch-action:pan-x pan-y;
 }
 
 .elven-story-copy-title{
@@ -1081,20 +1085,14 @@ body{
     max-width:48vw;
   }
 
-  .elven-story-parchment{
-    left:57%;
-    width:min(76vw,620px);
-    max-height:76vh;
+  #elven-story-screen{
+    --paper-x:57%;
+    --paper-w:min(76cqw,71.3cqh,620px);
   }
 
   .elven-story-copy{
-    left:calc(57% - 10px);
-    width:43vw;
-    max-width:340px;
-    max-height:46vh;
-    padding:5px;
-    font-size:clamp(10px,2vw,13px);
-    line-height:1.6;
+    font-size:clamp(11px,calc(var(--paper-w) * .038),14px);
+    line-height:1.5;
   }
 
   .elven-story-copy-title{
@@ -1137,20 +1135,14 @@ body{
     max-width:42vw;
   }
 
-  .elven-story-parchment{
-    left:58%;
-    width:min(47vw,620px);
-    max-height:92vh;
+  #elven-story-screen{
+    --paper-x:58%;
+    --paper-w:min(52cqw,86.3cqh,620px);
   }
 
   .elven-story-copy{
-    left:calc(58% - 10px);
-    width:33vw;
-    max-width:460px;
-    max-height:54vh;
-    padding:3px 8px;
-    font-size:clamp(10px,1.8vh,12px);
-    line-height:1.5;
+    font-size:clamp(11px,calc(var(--paper-w) * .038),13px);
+    line-height:1.42;
   }
 
   .elven-story-copy-title{

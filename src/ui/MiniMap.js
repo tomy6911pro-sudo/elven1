@@ -57,8 +57,8 @@ export class MiniMap {
     const w = this.canvas.width;
     const h = this.canvas.height;
 
-    const px = ((x - WORLD.minX) / (WORLD.maxX - WORLD.minX)) * w;
-    const py = h - ((z - WORLD.minZ) / (WORLD.maxZ - WORLD.minZ)) * h;
+    const px = w * (WORLD.maxX - x) / (WORLD.maxX - WORLD.minX);
+    const py = h * (z - WORLD.minZ) / (WORLD.maxZ - WORLD.minZ);
 
     return {
       x: clamp(px, 8, w - 8),

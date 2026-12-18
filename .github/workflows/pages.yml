@@ -50,9 +50,13 @@ jobs:
         with:
           enablement: true
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
+
+      - name: Wait for Pages artifact registration
+        if: steps.pages.outputs.base_url != ''
+        run: sleep 20
 
       # Pages is not switched on yet: publish nothing and say so instead of failing every push.
       - name: Pages is not enabled yet

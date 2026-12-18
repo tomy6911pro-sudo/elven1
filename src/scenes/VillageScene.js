@@ -297,7 +297,15 @@ export class VillageScene extends BaseScene {
     }
 
     report(.94, 'در حال آماده‌سازی آرن…');
-    if (!await this.player.model.ready) throw new Error('Aren model failed to load');
+    let modelWait;
+    try {
+      await Promise.race([
+        this.player.model.ready,
+        new Promise(resolve => { modelWait = setTimeout(resolve, 12000); })
+      ]);
+    } finally {
+      clearTimeout(modelWait);
+    }
     report(1, 'دهکده آماده است');
   }
 

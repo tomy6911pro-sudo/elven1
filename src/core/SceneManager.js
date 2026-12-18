@@ -25,8 +25,18 @@ export class SceneManager {
       next.onResize(e.renderer.size);
       next.onGraphicsChanged(e.settings.values);
       e.renderer.three.shadowMap.autoUpdate = !next.staticShadows;
-      onProgress(0.92, 'کامپایل شیدرها');
-      await e.renderer.precompile(next.scene, next.camera);
+      if (!matchMedia('(any-pointer: coarse)').matches) {
+        onProgress(0.92, 'آماده‌سازی گرافیک');
+        let shaderWait;
+        try {
+          await Promise.race([
+            e.renderer.precompile(next.scene, next.camera),
+            new Promise(resolve => { shaderWait = setTimeout(resolve, 3500); })
+          ]);
+        } finally {
+          clearTimeout(shaderWait);
+        }
+      }
     } catch (cause) {
       next?.dispose();
       throw cause instanceof EngineError ? cause

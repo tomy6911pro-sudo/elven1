@@ -7,10 +7,13 @@
 .ending-curtain{display:grid;place-items:center;background:#000;opacity:0;transition:opacity .8s;color:#fff}
 .show-curtain{pointer-events:auto}
 .show-curtain .ending-curtain{opacity:1}
-.ending-curtain video{width:100%;height:100%;position:absolute;inset:0;object-fit:contain}
-.ending-curtain p,.ending-curtain button{position:relative;z-index:1}
-.ending-curtain button{font:inherit;color:#fff;border:1px solid #dcc182;border-radius:.5rem;padding:.55rem .95rem;background:#16161b;cursor:pointer}
-.ending-curtain [data-exit]{position:absolute;right:1.25rem;bottom:1.25rem}
+.ending-curtain video{width:100%;height:100%;position:absolute;inset:0;object-fit:contain;transition:opacity 1s ease}
+.fade-film video{opacity:0}
+.ending-credits{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;opacity:0;transition:opacity 1s ease}
+.ending-credits img,.ending-credits::after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ending-credits::after{content:'';background:radial-gradient(ellipse at center,#0009,transparent 72%),linear-gradient(0deg,#0008,transparent 38%)}
+.ending-credits p{position:relative;z-index:1;margin:0;padding:0 1rem;color:#fff4d7;text-align:center;font-weight:700;font-size:clamp(1.35rem,6vmin,3.5rem);text-shadow:0 2px 12px #000;opacity:0;transition:opacity .7s ease}
+.show-credits .ending-credits,.show-credit-text .ending-credits p{opacity:1}
 .ending-meteor{position:absolute;top:20%;left:12%;width:clamp(70px,15vmin,155px);height:3px;border-radius:50%;opacity:0;background:linear-gradient(90deg,transparent,#a5c8ff 80%,#fff);filter:drop-shadow(0 0 6px #a5c8ff)}
 .show-meteor .ending-meteor{animation:ending-shoot .95s ease-out forwards}
 @keyframes ending-shoot{0%{transform:translate(0,0) rotate(19deg);opacity:0}15%{opacity:1}70%{opacity:.9}100%{transform:translate(55vmax,19vmax) rotate(19deg);opacity:0}}

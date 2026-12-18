@@ -1,4 +1,5 @@
 const URL_MP4 = new URL('../../assets/video/part-one-ending.mp4', import.meta.url).href;
+const URL_STILL = new URL('../../assets/video/ending-village.webp', import.meta.url).href;
 
 export class PartOneEnding {
   constructor() {
@@ -6,17 +7,13 @@ export class PartOneEnding {
     this.root = document.createElement('section');
     this.root.className = 'part-one-ending';
     this.root.hidden = true;
-    this.root.innerHTML = '<div class="ending-meteor" aria-hidden="true"></div><div class="ending-curtain"><video playsinline preload="none" aria-label="فیلم پایان بخش اول"></video><p role="status" hidden></p><button type="button" hidden>بازگشت به منو</button></div>';
+    this.root.innerHTML = '<div class="ending-meteor" aria-hidden="true"></div><div class="ending-curtain"><video playsinline preload="none" aria-label="فیلم پایان بخش اول"></video><div class="ending-credits"><img alt="" decoding="async"><p dir="rtl" role="status"></p></div></div>';
     document.body.append(this.root);
     this.video = this.root.querySelector('video');
+    this.still = this.root.querySelector('img');
     this.status = this.root.querySelector('p');
-    this.menu = this.root.querySelector('button');
-    this.menu.onclick = () => location.assign(new URL('../../', import.meta.url).href);
-    this.video.onended = () => {
-      this.status.textContent = 'پایان بخش اول';
-      this.status.hidden = this.menu.hidden = false;
-      this.video.hidden = true;
-    };
+    this.video.onplaying = () => { if (!this.still.hasAttribute('src')) this.still.src = URL_STILL; };
+    this.video.onended = () => this.showCredits();
     this.prime = () => {
       if (this.started) return;
       this.prepare();
@@ -42,6 +39,24 @@ export class PartOneEnding {
     this.after(4250, () => { onFilm(); this.play(); });
   }
 
+  showCredits() {
+    if (this.creditsStarted) return;
+    this.creditsStarted = true;
+    this.root.classList.add('fade-film');
+    this.after(1050, () => this.root.classList.add('show-credits'));
+    this.after(1850, () => {
+      this.status.textContent = 'پایان قسمت اول';
+      this.root.classList.add('show-credit-text');
+    });
+    this.after(4550, () => this.root.classList.remove('show-credit-text'));
+    this.after(5350, () => {
+      this.status.textContent = 'سازنده بازی: محسن جعفری';
+      this.root.classList.add('show-credit-text');
+    });
+    this.after(8350, () => this.root.classList.remove('show-credit-text', 'show-credits'));
+    this.after(9450, () => location.replace(new URL('../../', import.meta.url).href));
+  }
+
   async play() {
     try { await this.video.play(); }
     catch (error) {
@@ -64,7 +79,7 @@ export class PartOneEnding {
   dispose() {
     window.removeEventListener('pointerdown', this.prime, true);
     this.timers.forEach(clearTimeout);
-    this.video.onended = null;
+    this.video.onplaying = this.video.onended = null;
     this.video.pause();
     this.video.removeAttribute('src');
     this.video.load();

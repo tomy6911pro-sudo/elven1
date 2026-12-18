@@ -73,9 +73,9 @@ export class Renderer {
   syncSize() { if (this._dirty || window.devicePixelRatio !== this._dpr) this.resize(); }
 
   resize(force = false) {
-    const rect = this.container.getBoundingClientRect();
-    const width = Math.max(1, Math.round(rect.width));
-    const height = Math.max(1, Math.round(rect.height));
+    // Layout dimensions stay in game coordinates even when CSS rotates its parent.
+    const width = Math.max(1, this.container.clientWidth);
+    const height = Math.max(1, this.container.clientHeight);
     const dpr = window.devicePixelRatio || 1;
     const pr = Math.max(0.5, Math.min(dpr, this.settings.values.pixelRatioCap) * this.resolutionScale);
     this._dirty = false; this._dpr = dpr;

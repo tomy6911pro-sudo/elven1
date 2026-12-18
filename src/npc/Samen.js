@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { groundHeight } from '../world/village/VillageMap.js';
 
-const MODEL_URL = './assets/models/npc/samen.glb';
+const MODEL_URL = './assets/models/npc/samen.glb?v=mobile-1';
 // قد سامن به عنوان یک مرد بالغ نسبت به آرن
 const TARGET_HEIGHT = 2.15;
 

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { groundHeight } from '../world/village/VillageMap.js';
 
-const MODEL_URL = './assets/models/npc/mahtab.glb';
+const MODEL_URL = './assets/models/npc/mahtab.glb?v=mobile-1';
 // قد مهتاب به اندازه یک فرد بزرگسال نسبت به آرن
 const TARGET_HEIGHT = 2.0;
 

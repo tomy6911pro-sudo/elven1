@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-const MODEL_URL = './assets/models/characters/Aren_Final.glb';
+const MODEL_URL = './assets/models/characters/Aren_Final.glb?v=mobile-1';
 // Aren is the younger brother: he must stay a little shorter than Samen (2.15) and Mahtab (2.0),
 // so every character ends up at a known real-world height whatever the source model's scale is.
 const TARGET_HEIGHT = 1.85;
@@ -17,13 +17,12 @@ export class Aren {
     this.model = null;
     this.isLoaded = false;
 
-    this._loadModel();
+    this.ready = this._loadModel();
   }
 
   _loadModel() {
     const loader = new GLTFLoader();
-    loader.load(
-      MODEL_URL,
+    return loader.loadAsync(MODEL_URL).then(
       (gltf) => {
         const model = gltf.scene;
         this.model = model;
@@ -59,10 +58,11 @@ export class Aren {
         }
 
         this.isLoaded = true;
+        return true;
       },
-      undefined,
       (err) => {
         console.error('Failed to load Aren_Final.glb:', err);
+        return false;
       }
     );
   }

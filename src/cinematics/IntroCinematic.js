@@ -503,21 +503,7 @@ export class IntroCinematic {
       try {
         await media.play();
 
-        /*
-         * The duration comes from the actual audio. A safety margin prevents
-         * a malformed media event from locking the game indefinitely.
-         */
-        const durationMilliseconds =
-          Number.isFinite(media.duration) && media.duration > 0
-            ? media.duration * 1000 + 2500
-            : fallbackMilliseconds;
-
-        safetyTimer = window.setTimeout(
-          finish,
-          durationMilliseconds
-        );
-
-        this._timeouts.add(safetyTimer);
+        // Wait for the actual end: a network stall can extend wall-clock playback.
       } catch (error) {
         console.warn(
           `[ELVEN] ${label} playback was rejected.`,

@@ -83,8 +83,6 @@ export class NightReturn {
     } else if (this.phase === 'lookUp') {
       if (this.elapsed > .65) player.object.visible = false;
       if (this.elapsed >= 1.25) this.speak();
-    } else if (this.phase === 'line' && this.elapsed >= 45) {
-      this.finishLine();
     } else if (this.phase === 'walkToBridge') {
       const p = player.position;
       if (Math.abs(p.x - BRIDGE.x1) <= 2.2 && Math.abs(p.z - BRIDGE.z) <= BRIDGE.halfW) this.startBridge();
@@ -120,11 +118,13 @@ export class NightReturn {
     rig.setFov(this.fov);
     rig.setController(this.controller);
     this.phase = 'walkToBridge';
+    this.ending = new PartOneEnding();
     this.quest._setLocked(false);
   }
 
   startBridge() {
     this.phase = 'bridge';
+    this.ending.prepare();
     this.elapsed = 0;
     this.quest._setLocked(true);
     const { cameraRig: rig, player } = this.village;
@@ -163,7 +163,7 @@ export class NightReturn {
       rig.transitionTo({ position, lookAt: position.clone().add(new THREE.Vector3(-10, 22, -3)), duration: 2.6 });
       window.removeEventListener('pointerdown', this.startMusic);
       this.music.fadeTo(0, 4100);
-      this.ending = new PartOneEnding(() => this.music.pause());
+      this.ending.start(() => this.music.pause());
     }
   }
 
